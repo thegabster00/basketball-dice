@@ -174,7 +174,7 @@ const fouls=t=>Math.max(2,2*Math.floor(t/25)); // intentional fouls per team, pe
 const FT=[1,0,1,1,1,0,1,1,1,0,1,0]; // free-throw row: black total 1-12, 1 = GOOD
 const SHOT={L:'Layup',M:'Grid',T:'Three'};
 // First to `target`. Timeouts and challenges per half grow with the target.
-const tos=t=>Math.max(1,Math.min(3,Math.round(t/40))),chs=t=>Math.max(2,Math.min(6,Math.round(t/12.5)));
+const tos=t=>Math.max(1,Math.floor(t/25)),chs=t=>Math.max(2,Math.min(6,Math.round(t/12.5)));
 // Lengths from the first version of the app, for games already in the records.
 const OLD={q5:'4 quarters of 5',q8:'4 quarters of 8',t50:'First to 50',t100:'First to 100'};
 const lenOf=g=>g.target?'First to '+g.target:OLD[g.len]||'';
@@ -183,7 +183,7 @@ const lenHint=v=>okT(v)?`${tos(+v)} timeout${tos(+v)>1?'s':''} and ${chs(+v)} ch
 // NBA teams (visual only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['atl','ATL','Atlanta Hawks','#E03A3E','#C1D32F'],['bos','BOS','Boston Celtics','#007A33','#BA9653'],['bkn','BKN','Brooklyn Nets','#111111','#FFFFFF'],['cha','CHA','Charlotte Hornets','#1D1160','#00788C'],['chi','CHI','Chicago Bulls','#CE1141','#111111'],['cle','CLE','Cleveland Cavaliers','#860038','#FDBB30'],['dal','DAL','Dallas Mavericks','#00538C','#B8C4CA'],['den','DEN','Denver Nuggets','#0E2240','#FEC524'],['det','DET','Detroit Pistons','#C8102E','#1D42BA'],['gs','GSW','Golden State Warriors','#1D428A','#FFC72C'],['hou','HOU','Houston Rockets','#CE1141','#C4CED4'],['ind','IND','Indiana Pacers','#002D62','#FDBB30'],['lac','LAC','LA Clippers','#C8102E','#1D428A'],['lal','LAL','Los Angeles Lakers','#552583','#FDB927'],['mem','MEM','Memphis Grizzlies','#5D76A9','#12173F'],['mia','MIA','Miami Heat','#98002E','#F9A01B'],['mil','MIL','Milwaukee Bucks','#00471B','#EEE1C6'],['min','MIN','Minnesota Timberwolves','#0C2340','#78BE20'],['no','NOP','New Orleans Pelicans','#0C2340','#C8102E'],['ny','NYK','New York Knicks','#006BB6','#F58426'],['okc','OKC','Oklahoma City Thunder','#007AC1','#EF3B24'],['orl','ORL','Orlando Magic','#0077C0','#C4CED4'],['phi','PHI','Philadelphia 76ers','#006BB6','#ED174C'],['phx','PHX','Phoenix Suns','#1D1160','#E56020'],['por','POR','Portland Trail Blazers','#E03A3E','#111111'],['sac','SAC','Sacramento Kings','#5A2D81','#63727A'],['sa','SAS','San Antonio Spurs','#111111','#C4CED4'],['tor','TOR','Toronto Raptors','#CE1141','#111111'],['utah','UTA','Utah Jazz','#002B5C','#F9A01B'],['wsh','WAS','Washington Wizards','#002B5C','#E31837']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='9 (Dec 23)';
+const APPV='10 (Dec 23)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -447,7 +447,7 @@ function rulesV(){const sec=(t,a,o)=>`<details${o?' open':''}><summary>${t}</sum
   ${sec('Intentional fouls',[h('Each team gets 2 for every 25 points of the winning score: 2 in a game to 25, 4 to 50, 6 to 75, 8 to 100. They last the whole game and don’t refill at halftime.'),h('Right after the other team makes a basket, foul to wipe it out. They shoot free throws instead: 3 if it was a three, 2 if it was a two. An And 1 is wiped out too.'),h('Call it before the next roll. It works on fast breaks, and even on the winning shot.'),h('You can’t foul on a TECH, or when the square is already free throws.')])}
   ${sec('Rebounds',['After a miss, each team rolls one die. High roll gets the ball.',h('Ties go to the defense.'),h('An offensive rebound is one second chance on the main grid. Miss that shot too and the other team gets the ball. (Missed free throws can always be rebounded.)')])}
   ${sec('Free throws',['Roll 1 or 2 black dice for each free throw and match the total to the row. Odds of GOOD: 67% with one die, 72% with two.','Miss the last one and it’s always a rebound, even on a second chance. The only exception is a technical free throw, where the shooter keeps the ball anyway.',h('No GOOD chip.')])}
-  ${sec('Timeouts',['Erase a TO or a miss and roll again. That roll can’t be challenged.','You can’t erase a miss caused by a challenge, or a free throw.',h('You get 1 to 3 per half, depending on the winning score. Setup shows how many.')])}
+  ${sec('Timeouts',['Erase a TO or a miss and roll again. That roll can’t be challenged.','You can’t erase a miss caused by a challenge, or a free throw.',h('Each team gets 1 per half for every 25 points of the winning score: 1 in a game to 25, 2 to 50, 3 to 75, 4 to 100. They refill at halftime.')])}
   ${sec('Challenges',[h('Before the offense rolls, the defense can cover one white-die number. Rolling it is a miss, whatever the black dice say.'),h('You get 2 to 6 per half, depending on the winning score. One per roll.'),h('Free throws can’t be challenged.')])}
   ${sec('Winning',['Pick any winning score from 5 to 999. The first team to reach it wins on the spot.','Halftime comes when a team reaches half that score. Timeouts and challenges refill.'])}
   <p class="mut">Based on the official rules of Basketball Dice by The Board Haus. This is a fan-made app and isn’t affiliated with them.</p></section>`}
