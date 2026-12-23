@@ -3,149 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#120c08">
+<meta name="theme-color" content="#d3c3b1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Basketball Dice">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>Basketball Dice game tracker</title>
-<meta name="claude:search" content="A game-day scoreboard for the Basketball Dice tabletop game. Tap the shot chart square you rolled and it keeps score, free throws, rebounds, turnovers, fast breaks, timeouts and challenges, plots every shot on a court, and builds a box score and all-time records. Dark arena scoreboard with a hardwood court and a tappable dice chart.">
+<meta name="claude:search" content="A game-day scoreboard for the Basketball Dice tabletop game. Tap the shot chart square you rolled and it keeps score, free throws, rebounds, turnovers, fast breaks, timeouts and challenges, plots every shot on a court, and builds a box score and all-time records. Warm tan and cream cards with orange score gauges, a hardwood court and a floating dark dock.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1d130c;--sb:#120c08;--panel:#2d1e13;--sq:#38302a;--sq2:#433931;--ink:#fbf4ec;--mut:#cdb5a0;--line:rgba(255,255,255,.16);--org:#ff9238;--red:#ff7487;--grn:#93dc5c;--wood:#c98a4b}
+:root{color-scheme:light;--bg:#d3c3b1;--panel:#fbf7f1;--in:#efe7dc;--tile:#eee5d9;--tile2:#e6dacb;--ink:#2a221d;--mut:#6c5c4f;--line:rgba(42,34,29,.16);--org:#f58b4c;--orgd:#a8450f;--dark:#2b2624;--red:#b93a2c;--grn:#2f6b2c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 input{-webkit-user-select:text;user-select:text}
-button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;border-radius:10px;min-height:44px;padding:8px 14px;background:#5a3a20;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:17px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--org);outline-offset:2px}
-button:disabled{opacity:.35;cursor:default}
-button.pri{background:var(--org);color:#1d1006}
-button.ghost{background:transparent;border:1px solid var(--line)}
-button.bad{background:#8a2435}
-.wrap{max-width:900px;margin:0 auto;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-header{display:flex;align-items:center;gap:6px 10px;padding:12px 0;flex-wrap:wrap}
-h1{font:400 26px/1.05 Graduate,serif;margin:0;flex:1 1 auto;letter-spacing:.5px}
-nav{display:flex;gap:4px}
-nav button{background:transparent;padding:6px 12px;color:var(--mut)}
-nav button[aria-current=true]{background:var(--panel);color:var(--ink)}
-.sb{background:var(--sb);border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:start;border:2px solid #4a301b}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;border-radius:16px;min-height:46px;padding:8px 16px;background:var(--in);font-weight:600;font-size:15px;line-height:1.25}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--orgd);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--dark);color:#fff}
+button.ghost{background:rgba(251,247,241,.55)}.prompt button.ghost,.mod button.ghost,.setup button.ghost,.card button.ghost{background:var(--in)}
+button.bad{background:#f7d3bf;color:#7d2a10}
+button.org{background:var(--org);color:#2a160a}
+.wrap{max-width:760px;margin:0 auto;padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) calc(118px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+header{padding:12px 0 10px;text-align:center}
+h1{font-weight:600;font-size:17px;line-height:1.3;margin:0}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;justify-content:space-around;width:min(420px,calc(100% - 28px));background:var(--dark);border-radius:28px;padding:8px;box-shadow:0 10px 26px rgba(42,34,29,.35)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:#cfc4ba;padding:6px 2px;font-size:12px;font-weight:500;min-height:52px;border-radius:20px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=true]{background:var(--org);color:#2a160a;font-weight:700}
+.sb{background:var(--panel);border-radius:26px;padding:14px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .tm{text-align:center}
-.tm h2{margin:0;font:700 20px/1.3 "Barlow Condensed",sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm.has h2{color:var(--org)}
-.pts{font:400 clamp(44px,12vw,72px)/1 Graduate,serif;color:var(--org);text-shadow:0 0 18px rgba(255,146,56,.35);margin:4px 0}
-.res{display:flex;flex-direction:column;align-items:center;gap:2px;font:500 14px/1.3 "Barlow Condensed",sans-serif;color:var(--mut)}
-.dots{display:block;white-space:nowrap;line-height:1}
-.dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--org);margin-left:3px}
-.dots i.u{background:#4b3a2d}
-.mid{text-align:center;padding-top:4px}
-.per{font:400 22px/1 Graduate,serif;background:#2a1a0f;padding:10px;border-radius:10px;white-space:nowrap}
-.mid small{display:block;color:var(--mut);font:600 14px/1.25 "Barlow Condensed",sans-serif;margin-top:6px}
-.court{display:block;width:100%;max-width:560px;height:auto;margin:12px auto 6px;border-radius:10px;background:repeating-linear-gradient(0deg,#c98a4b 0 9px,#c38344 9px 18px,#cf9155 18px 27px)}
-.sit{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin:10px 0 6px}
-.sit b{font:700 24px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase}
-.sit span{color:var(--mut)}
-.note{background:var(--panel);padding:8px 12px;border-radius:8px;margin:8px 0;font-size:15px}
-.last{color:var(--mut);margin:0 0 8px;font-size:15px}
-.chart{background:var(--sb);padding:8px 6px;border-radius:12px;display:grid;gap:8px}
-.lane{display:grid;grid-template-columns:92px repeat(6,minmax(0,1fr));gap:3px;align-items:stretch}
-.lb1{display:flex;flex-direction:column;justify-content:center;font:700 17px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;padding-left:4px}
-.lb1 small{font:500 13px/1.2 Barlow,sans-serif;text-transform:none;color:var(--mut)}
-.lane .cl{min-height:52px;font-size:19px}
-.cl small{display:block;font:600 13px/1 Barlow,sans-serif;color:var(--mut);margin-bottom:4px}
-.grid{display:grid;grid-template-columns:20px repeat(12,minmax(0,1fr));gap:2px}
-.grid .h{display:grid;place-items:center;font:400 14px Graduate,serif;color:var(--mut)}
-.grid .rh{color:#fff}
-.cl{min-height:44px;padding:2px 0;border-radius:6px;background:var(--sq);font:700 15px/1.05 "Barlow Condensed",sans-serif;color:#fff;overflow:hidden}
-.cl.alt{background:var(--sq2)}
-.cl.m{color:var(--red)}.cl.to{background:#efe6dc;color:#1d1006}.cl.ft{color:#ffb070}.cl.a1{color:var(--grn)}
-.grid .cl.m{font-size:13px;letter-spacing:-.02em}
-.cl.e{background:transparent;color:var(--org)}.cl.tech{background:var(--org);color:#1d1006;font-size:12px!important;letter-spacing:-.03em}.cl.cu{box-shadow:inset 0 0 0 2px var(--org)}
-.cur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cur button{font-size:20px;line-height:1.2;padding:8px 4px}.cur small{display:block;font:400 13px Barlow,sans-serif;color:var(--mut)}
-.effs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.effs button{line-height:1.15}
-.cl.chip{background:#8a2435!important;color:#fff;opacity:1}
-.cl:hover:not(:disabled){filter:brightness(1.2)}
-.fb .cl{min-height:72px;font-size:24px}
-.ftr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ftr .cl{min-height:52px;font-size:17px}.cl.g{color:var(--grn)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-h3{font:700 19px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:16px 0 8px;color:var(--mut)}
-.prompt{background:var(--panel);border-radius:14px;padding:16px;margin:8px 0}
+.tm h2{margin:0 auto 6px;font-weight:700;font-size:16px;line-height:1.5;width:max-content;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 12px;border-radius:99px}
+.tm.has h2{background:var(--org);color:#2a160a}
+.ga{position:relative;max-width:190px;margin:0 auto}.ga svg{display:block;width:100%}
+.pts{position:absolute;left:0;right:0;bottom:-4px;font-weight:700;font-size:clamp(36px,10.5vw,50px);line-height:1;letter-spacing:-.03em}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px}
+.res span{background:var(--in);border-radius:12px;padding:5px 0 4px;font-size:12px;line-height:1.2;color:var(--mut)}
+.res b{display:block;font-size:17px;line-height:1.15;color:var(--ink)}.res .z{opacity:.5}
+.mid{text-align:center}
+.per{font-weight:700;font-size:15px;background:var(--dark);color:#fff;padding:5px 12px;border-radius:99px;white-space:nowrap}
+.mid small{display:block;color:var(--mut);font-size:13px;line-height:1.25;margin-top:6px}
+.court{display:block;width:100%;height:auto;margin:12px auto;border-radius:22px;background:repeating-linear-gradient(0deg,#e3b27d 0 9px,#dfac75 9px 18px,#e6b884 18px 27px)}
+.sit{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin:14px 4px 2px}
+.sit b{font-weight:700;font-size:21px;line-height:1.25;letter-spacing:-.01em}
+.sit span{color:#574739;font-size:15px}
+.note{background:var(--panel);padding:10px 14px;border-radius:16px;margin:8px 0;font-size:15px}
+.last{color:#574739;margin:0 4px 8px;font-size:14px}
+.chart{background:var(--panel);padding:10px 6px;border-radius:22px;display:grid;gap:8px}
+.lane{display:grid;grid-template-columns:78px repeat(6,minmax(0,1fr));gap:4px;align-items:stretch}
+.lb1{display:flex;flex-direction:column;justify-content:center;font-weight:700;font-size:16px;line-height:1.2;padding-left:4px}
+.lb1 small,.cl small{font-weight:500;font-size:13px;color:var(--mut)}
+.cl small{display:block;line-height:1;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:16px repeat(6,minmax(0,1fr)) 4px repeat(6,minmax(0,1fr));gap:3px 2px}
+.zone{grid-column:span 6;text-align:center;font-size:13px;font-weight:600;line-height:1.3;padding:5px 2px;border-radius:10px;background:var(--in)}.zone.r{background:var(--dark);color:#fff}.zone span{font-weight:400}
+.grid .h{display:grid;place-items:center;font-size:13px;font-weight:500;color:var(--mut)}
+.grid .rh{color:var(--ink);font-weight:700;font-size:15px}
+.cl{min-height:44px;padding:2px 0;border-radius:9px;background:var(--tile);font-weight:700;font-size:16px;line-height:1.05;color:var(--ink);overflow:hidden}
+.grid .cl{font-size:15px}.grid .cl.w{font-size:clamp(12px,3.1vw,14px);letter-spacing:-.04em}
+.cl.p3{background:var(--org);color:#2a160a}
+.cl.m{background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--red);font-weight:600}.grid .cl.m{font-size:clamp(10.5px,2.8vw,13px);letter-spacing:-.05em}
+.cl.to{background:var(--dark);color:#fff}
+.cl.ft{background:#fbdcc6;color:#84350b}
+.cl.a1{background:#d5e5c4;color:#24521f}.cl.a1.p3{background:var(--org);color:#2a160a}
+.cl.e{background:var(--panel);color:var(--orgd)}
+.cl.tech{background:#ffd976;color:#3c2a00;font-size:clamp(10px,2.6vw,12px)!important;letter-spacing:-.05em}
+.cl.cu{box-shadow:inset 0 0 0 2px var(--orgd)}
+.cl.chip{background:#a63324!important;color:#fff}
+.cl:hover:not(:disabled){filter:brightness(.95)}
+.fb .cl{min-height:76px;font-size:22px}.fb .cl.m{font-size:14px}
+.cur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cur button{font-size:18px;padding:8px 4px}.cur small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.effs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ftr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.ftr .cl{min-height:56px;font-size:14px}.cl.g{background:#d5e5c4;color:#24521f}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.duo{flex-wrap:nowrap}.duo button{flex:1;padding:6px 10px;font-size:14px}
+h3{font-weight:700;font-size:18px;line-height:1.3;margin:22px 4px 8px}
+.prompt,.card,.tbl{background:var(--panel);border-radius:22px;padding:16px;margin:10px 0}
 .prompt p{margin:0 0 10px}
-.big{font:700 22px/1.2 "Barlow Condensed",sans-serif}
-table{width:100%;border-collapse:collapse;font-size:16px}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.big{font-weight:700;font-size:21px;line-height:1.25;letter-spacing:-.01em}
+table{width:100%;border-collapse:collapse;font-size:15px}
+.scroll{overflow-x:auto;background:var(--panel);border-radius:22px;padding:6px 12px}.mod .scroll,.card .scroll{padding:0}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+tbody tr:last-child td{border-bottom:0}
 th:first-child,td:first-child{text-align:left;color:var(--mut)}
-thead th{font:700 16px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--ink)}
-td.w{color:var(--org);font-weight:600}
-.log{list-style:none;padding:0;margin:0}
-.log li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px}
-.log li span:first-child{flex:none;width:72px;font:700 14px "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--mut);padding-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.log li.score{color:var(--org)}.log li.bad span:last-child{color:#ffb8c1}
-.setup{max-width:520px}
-.setup label,.lbl{display:block;margin:14px 0 6px;color:var(--mut);font-weight:600}
-.setup input,.setup select,.sel{width:100%;min-height:48px;padding:8px 12px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--sb)}
-.sel{width:auto}
-.nm-row,.tp{display:flex;gap:10px;align-items:center}.nm-row input,.tp select{flex:1}.nm-row .pk{flex:0 0 auto;max-width:42%;width:auto}.tp{margin-top:8px}.tp button{flex:none}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:16px;z-index:9}
-.mod{background:#3a2616;border-radius:16px;padding:18px;width:min(440px,100%)}
-.mod.wide{width:min(640px,100%);max-height:90vh;overflow:auto}
-.mod h3{margin-top:0;color:var(--ink)}
-.lg{position:relative;display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--p);border:2px solid var(--s);vertical-align:middle;margin-right:6px;flex:none}
-.lg b{font:700 .5em/1 "Barlow Condensed",sans-serif;color:#fff}
-.lg img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;opacity:0}
-.lg.ok{background:#f6f3ef;border-color:var(--p)}.lg.ok b{visibility:hidden}.lg.ok img{opacity:1}
-.rules details{background:var(--panel);border-radius:12px;margin:8px 0;padding:0 14px}
-summary{cursor:pointer;font:700 19px "Barlow Condensed",sans-serif;text-transform:uppercase;min-height:50px;display:flex;align-items:center}
+thead th{font-weight:700;color:var(--ink)}
+td.w{color:var(--orgd);font-weight:700}
+.log{list-style:none;padding:6px 14px;margin:0;background:var(--panel);border-radius:22px}
+.log li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;line-height:1.35}.log li:last-child{border:0}
+.log li span:first-child{flex:none;width:72px;font-weight:600;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log li.score span:last-child{font-weight:600}.log li.bad span:last-child{color:var(--red)}
+.setup{background:var(--panel);border-radius:26px;padding:6px 16px 16px;max-width:560px;margin:0 auto}
+.setup label,.lbl{display:block;margin:16px 0 6px;font-weight:600}
+.setup input,.setup select,.sel{width:100%;min-height:48px;padding:8px 14px;font-size:16px;border-radius:14px;border:1px solid var(--line);background:var(--in)}
+.sel{width:auto;background:var(--panel)}
+.nm-row,.tp{display:flex;gap:10px;align-items:center}.nm-row input,.tp select{flex:1}.setup .nm-row .pk{flex:0 0 auto;max-width:42%;width:auto}.tp{margin-top:8px}.tp button{flex:none}
+.ov{position:fixed;inset:0;background:rgba(42,34,29,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.mod{background:var(--panel);border-radius:26px;padding:18px;width:min(440px,100%)}
+.mod.wide{width:min(640px,100%);max-height:88vh;overflow:auto}
+.mod h3{margin:0 0 8px;font-size:20px}
+.lg{position:relative;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--p);box-shadow:0 0 0 2px var(--s);vertical-align:middle;margin:2px 7px 2px 2px;flex:none}
+.lg b{font-weight:700;font-size:.5em;line-height:1;color:#fff}
+.lg img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;opacity:0}
+.lg.ok{background:#fff;box-shadow:0 0 0 2px #fff}.lg.ok b{visibility:hidden}.lg.ok img{opacity:1}
+.rules details{background:var(--panel);border-radius:18px;margin:8px 0;padding:0 16px}
+summary{cursor:pointer;font-weight:700;font-size:17px;min-height:52px;display:flex;align-items:center}
 .rules ul{margin:0 0 12px;padding-left:18px}.rules li{margin:6px 0;line-height:1.45}
-.hr{display:inline-block;background:var(--org);color:#1d1006;font:700 12px/1 Barlow,sans-serif;padding:3px 6px;border-radius:5px;vertical-align:1px}
+.hr{display:inline-block;background:#fbdcc6;color:#84350b;font-weight:600;font-size:12px;line-height:1;padding:4px 7px;border-radius:99px;vertical-align:1px}
 .dice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
-.dice-card{background:var(--panel);border-radius:12px;padding:12px}.dice-card h4{margin:0 0 4px;font:700 18px "Barlow Condensed",sans-serif;text-transform:uppercase}.dice-card p{margin:8px 0 4px;font-size:14px}
-.bars{display:flex;gap:2px;height:110px;align-items:flex-end;padding-bottom:20px}
+.dice-card{background:var(--panel);border-radius:22px;padding:14px}.dice-card h4{margin:0 0 4px;font-size:17px}.dice-card p{margin:8px 0 4px;font-size:14px}
+.bars{display:flex;gap:3px;height:110px;align-items:flex-end;padding-bottom:20px}
 .bar{position:relative;flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
-.bar i{display:block;width:100%;max-width:34px;background:var(--org);border-radius:4px 4px 0 0}
-.bar b{font:600 13px Barlow,sans-serif}.bar span{position:absolute;bottom:-20px;font:600 13px Barlow,sans-serif;color:var(--mut)}
+.bar i{display:block;width:100%;max-width:34px;background:var(--org);border-radius:7px}
+.bar b{font-weight:600;font-size:13px}.bar span{position:absolute;bottom:-20px;font-size:13px;color:var(--mut)}
 .cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--org);color:#1d1006;padding:10px 16px;border-radius:10px;font-weight:600;z-index:10;text-align:center;width:max-content;max-width:90vw}
-.scroll{overflow-x:auto}.std th,.std td{white-space:nowrap}.std tbody tr{cursor:pointer}.std tr.on{background:var(--panel)}.std td:first-child{color:var(--ink);font-weight:600}
-.gl{list-style:none;padding:0;margin:0;display:grid;gap:6px}.gl button{width:100%;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;text-align:left;background:var(--panel);font-family:Barlow,sans-serif;font-weight:400}.gl span{color:var(--mut)}.gl b{font-weight:600}
-.card{background:var(--panel);border-radius:16px;padding:16px;margin:8px 0 16px}.ch{display:flex;justify-content:space-between;align-items:center;gap:10px}.ch h2{margin:0;font:400 30px/1.05 Graduate,serif;color:var(--org)}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}.kp div{background:var(--sb);border-radius:12px;padding:10px 12px}.kp b{display:block;font:400 26px/1.1 Graduate,serif}.kp span{color:var(--mut);font-size:14px}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;font:600 17px "Barlow Condensed",sans-serif;cursor:pointer;border:1px solid var(--line)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.mut{color:var(--mut)}
-@media(max-width:480px){nav{width:100%;justify-content:space-between}nav button{padding:6px 9px}.lane{grid-template-columns:74px repeat(6,minmax(0,1fr))}.lb1{font-size:15px}.grid .cl{font-size:14px}.grid .cl.m{font-size:12px}}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;font-size:15px;z-index:10;text-align:center;width:max-content;max-width:90vw}
+.std th,.std td{white-space:nowrap}.std tbody tr{cursor:pointer}.std tr.on{background:var(--in)}.std td:first-child{color:var(--ink);font-weight:600}
+.gl{list-style:none;padding:0;margin:0;display:grid;gap:8px}.gl button{width:100%;display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;text-align:left;background:var(--panel);font-weight:400}.card .gl button{background:var(--in)}.gl span{color:var(--mut)}.gl b{font-weight:600}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px}.ch h2{margin:0;font-size:26px;line-height:1.15;letter-spacing:-.02em}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}.kp div{background:var(--in);border-radius:16px;padding:10px 14px}.kp b{display:block;font-size:24px;line-height:1.2}.kp span{color:var(--mut);font-size:14px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 16px;border-radius:16px;font-weight:600;font-size:15px;cursor:pointer;background:rgba(251,247,241,.55)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.mut{color:var(--mut)}#app>.mut,.rules>.mut,h3+.mut{color:#574739;margin-left:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>Basketball Dice</h1><nav id="nav"></nav></header>
+<header><h1>Basketball Dice</h1></header>
 <main id="app"><p>Loading the scoreboard…</p></main>
 </div>
+<nav id="nav" aria-label="Sections"></nav>
 <div id="ovl"></div>
 <script>
 {
-/* ---------- the printed board ---------- */
+/* ---------- the board ---------- */
 // 2, 3 = points; 2F, 3F = that many free throws; 2A, 3A = points and one free throw; M = miss; TO = turnover.
 // Layup and three are only taken on a fast break (after the other team's turnover), with our own better odds:
 // layup misses on 1, three misses on 1, 2 and 3.
 const COL={L:['M','2','2','2','2','2'],T:['M','M','M','3','3','3']};
-// The main grid: rows are the white die, columns the black total (1 or 2 black dice).
+// The main grid: rows are the white die, columns the black total. Our own layout: the left half (one black die) is
+// safer 2-point play, the right half (two black dice) has the 3s along with more misses and turnovers.
+// Per roll: one die misses 17% and turns it over 6%, two dice 25% and 10%; both average close to 1.6 points.
 const MID=[
-'2 2F 2 2F TO 2 3 TO 2 M 3F M',
-'2 2 2A 2 2 M 2F M 2 TO 2F 3',
-'2A M 2F 2 M 2 TO 2F M 3 3A 2',
-'2 2 2 TO 2A 2 M 3 TO 3 2 M',
-'M 2 M 2 2F 2 TO 2 M 2F M 2',
-'2 2F TO 2A 2 M 2 M 3 M 3 TECH'].map(r=>r.split(' '));
+'2 2F 2 2 TO 2 3 M 3 M 3F M',
+'2 2 2A 2 2 M M 3 2 TO 3 3',
+'2A M 2 2 2F 2 TO 3 M 3 3A M',
+'2 2 M 3 2 2A 3 M M TO 3 3',
+'M 2 2F 2 2 M 3 3 M 3 M 3F',
+'2 TO 2 M 2F 2 M 3 TO 3A 3 TECH'].map(r=>r.split(' '));
 // Three custom squares ([row, column], from 0): blank at the start of every game, filled in at setup or when first rolled.
 const CUSTOM=[[1,4],[2,8],[4,7]],cuI=(r,c)=>CUSTOM.findIndex(([a,b])=>a===r&&b===c);
 const at=(r,c)=>{const i=cuI(r,c);return i<0?MID[r][c]:S.cu[i]};
 const EFF=['2','3','4','2F','3F','2A','3A','TECH','M','TO','D2'];
-const FOULS=2; // intentional fouls per team, per game
+const fouls=t=>Math.max(2,2*Math.floor(t/25)); // intentional fouls per team, per game: 2 for every 25 points of the target
 const FT=[1,0,1,1,1,0,1,1,1,0,1,0]; // free-throw row: black total 1-12, 1 = GOOD
 const SHOT={L:'Layup',M:'Grid',T:'Three'};
 // First to `target`. Timeouts and challenges per half grow with the target.
@@ -154,11 +166,11 @@ const tos=t=>Math.max(1,Math.min(3,Math.round(t/40))),chs=t=>Math.max(2,Math.min
 const OLD={q5:'4 quarters of 5',q8:'4 quarters of 8',t50:'First to 50',t100:'First to 100'};
 const lenOf=g=>g.target?'First to '+g.target:OLD[g.len]||'';
 const okT=v=>/^\d+$/.test(String(v).trim())&&+v>=5&&+v<=999;
-const lenHint=v=>okT(v)?`${tos(+v)} timeout${tos(+v)>1?'s':''} and ${chs(+v)} challenges each per half`:'Type a score from 5 to 999';
+const lenHint=v=>okT(v)?`${tos(+v)} timeout${tos(+v)>1?'s':''} and ${chs(+v)} challenges each per half, and ${fouls(+v)} intentional fouls each for the game`:'Type a score from 5 to 999';
 // NBA teams (visual only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['atl','ATL','Atlanta Hawks','#E03A3E','#C1D32F'],['bos','BOS','Boston Celtics','#007A33','#BA9653'],['bkn','BKN','Brooklyn Nets','#111111','#FFFFFF'],['cha','CHA','Charlotte Hornets','#1D1160','#00788C'],['chi','CHI','Chicago Bulls','#CE1141','#111111'],['cle','CLE','Cleveland Cavaliers','#860038','#FDBB30'],['dal','DAL','Dallas Mavericks','#00538C','#B8C4CA'],['den','DEN','Denver Nuggets','#0E2240','#FEC524'],['det','DET','Detroit Pistons','#C8102E','#1D42BA'],['gs','GSW','Golden State Warriors','#1D428A','#FFC72C'],['hou','HOU','Houston Rockets','#CE1141','#C4CED4'],['ind','IND','Indiana Pacers','#002D62','#FDBB30'],['lac','LAC','LA Clippers','#C8102E','#1D428A'],['lal','LAL','Los Angeles Lakers','#552583','#FDB927'],['mem','MEM','Memphis Grizzlies','#5D76A9','#12173F'],['mia','MIA','Miami Heat','#98002E','#F9A01B'],['mil','MIL','Milwaukee Bucks','#00471B','#EEE1C6'],['min','MIN','Minnesota Timberwolves','#0C2340','#78BE20'],['no','NOP','New Orleans Pelicans','#0C2340','#C8102E'],['ny','NYK','New York Knicks','#006BB6','#F58426'],['okc','OKC','Oklahoma City Thunder','#007AC1','#EF3B24'],['orl','ORL','Orlando Magic','#0077C0','#C4CED4'],['phi','PHI','Philadelphia 76ers','#006BB6','#ED174C'],['phx','PHX','Phoenix Suns','#1D1160','#E56020'],['por','POR','Portland Trail Blazers','#E03A3E','#111111'],['sac','SAC','Sacramento Kings','#5A2D81','#63727A'],['sa','SAS','San Antonio Spurs','#111111','#C4CED4'],['tor','TOR','Toronto Raptors','#CE1141','#111111'],['utah','UTA','Utah Jazz','#002B5C','#F9A01B'],['wsh','WAS','Washington Wizards','#002B5C','#E31837']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='3 (Dec 23)';
+const APPV='4 (Dec 23)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -184,7 +196,7 @@ const pn=()=>S.half?'2nd half':'1st half';
 const live=()=>S.fb&&!S.second; // the fast-break roll itself
 function log(t,team,k){S.log.push({t,team,k:k||'',p:pn(),sc:S.score.slice()})}
 function fresh(names,nba,target,first){return{gid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),names,nba,target,tip:first,score:[0,0],half:false,
-  to:[tos(target),tos(target)],ch:[chs(target),chs(target)],fo:[FOULS,FOULS],cu:['','',''],fr:null,off:first,phase:'shot',second:false,fb:false,noch:false,chip:null,ft:null,rr:null,st:[ST(),ST()],dice:[{w:Array(6).fill(0),b:Array(12).fill(0)},{w:Array(6).fill(0),b:Array(12).fill(0)}],shots:[],log:[]}}
+  to:[tos(target),tos(target)],ch:[chs(target),chs(target)],fo:[fouls(target),fouls(target)],cu:['','',''],fr:null,off:first,phase:'shot',second:false,fb:false,noch:false,chip:null,ft:null,rr:null,st:[ST(),ST()],dice:[{w:Array(6).fill(0),b:Array(12).fill(0)},{w:Array(6).fill(0),b:Array(12).fill(0)}],shots:[],log:[]}}
 function start(t,fb){Object.assign(S,{off:t,phase:'shot',fb:!!fb,noch:!!fb,second:false,chip:null,ft:null,rr:null})}
 function finish(){S.phase='over';S.rr=null;const w=S.score[0]>S.score[1]?0:1;log(`Final buzzer: ${S.names[w]} win ${S.score[w]}–${S.score[1-w]}`,w,'score')}
 function refill(){S.to=[tos(S.target),tos(S.target)];S.ch=[chs(S.target),chs(S.target)]}
@@ -207,7 +219,7 @@ function shoot(s,w,b){const o=S.off,st=S.st[o],hit=s==='M'&&S.chip&&S.chip.n===w
   const plot=m=>{const [x,y]=spot(m&&v[0]==='3'?'T':s);S.shots.push({t:o,s,m,x,y})};
   if(hit){S.st[1-o].chw++}
   if(hit||v==='M'){st[s+'a']++;plot(0);log(`${tag}: ${hit?'challenged, no good':'miss'}`,o);missed(s,hit);return}
-  if(v==='TECH'){st.tc++;log(`${tag}: technical foul! 2 points and the ball back`,o,'score');const w=add(2);syncScore();if(!w)start(o);return}
+  if(v==='TECH'){st.tc++;log(`${tag}: technical foul! 1 free throw, then the ball back`,o,'score');S.ft={n:1,i:0,made:0,tech:1};S.phase='ft';return}
   if(v==='D2'){S.d2=true;log(`${tag}: stolen! ${S.names[1-o]} score 2`,o,'bad');if(S.to[o]>0)S.phase='to';else turnover();return}
   if(v==='TO'){log(`${tag}: TO`,o,'bad');if(S.to[o]>0)S.phase='to';else turnover();return}
   const n=+v[0],x=v[1];
@@ -233,7 +245,7 @@ function defBoard(){S.st[1-S.off].dr++;end()}
 function free(c){const o=S.off,f=S.ft,g=FT[c-1];S.rr=null;S.fr=null;S.dice[o].b[c-1]++;f.i++;S.st[o].fta++;
   log(`Free throw ${f.i} of ${f.n} (rolled ${c}): ${g?'good':'miss'}`,o,g?'score':'');
   if(g){f.made++;S.st[o].ftm++;const w=add(1);syncScore();if(w)return}
-  if(f.i<f.n)return;S.ft=null;if(g)end();else missed('FT')}
+  if(f.i<f.n)return;S.ft=null;if(f.tech){start(o);return}if(g)end();else missed('FT')}
 // Timeout: go back to just before the roll, minus one timeout. The dice that were rolled still count in the dice stats.
 function timeout(){const o=S.off,keep={log:S.log,dice:S.dice,cu:S.cu};S=Object.assign(copy(S.rr),keep,{rr:null,chip:null,noch:true,phase:'shot'});S.to[o]--;S.st[o].tou++;log('Timeout: erase it and roll again',o)}
 
@@ -281,36 +293,38 @@ const A={
 const dlg=(h,w)=>{ovl.innerHTML=`<div class="ov"><div class="mod${w?' wide':''}" role="dialog" aria-modal="true">${h}</div></div>`};
 
 /* ---------- drawing ---------- */
-const TXT={2:'2 points',3:'3 points',4:'4 points',TECH:'technical: 2 points and the ball back',D2:'stolen: the defense scores 2','':'blank custom square','2F':'2 free throws','3F':'3 free throws','2A':'2 points and 1','3A':'3 points and 1',M:'miss',TO:'turnover'};
+const TXT={2:'2 points',3:'3 points',4:'4 points',TECH:'technical: 1 free throw and the ball back',D2:'stolen: the defense scores 2','':'blank custom square','2F':'2 free throws','3F':'3 free throws','2A':'2 points and 1','3A':'3 points and 1',M:'miss',TO:'turnover'};
 const cuNm=i=>`white ${CUSTOM[i][0]+1}, black ${CUSTOM[i][1]+1}`;
 const cuRow=a=>`<div class="cur">${a.map((v,i)=>`<button data-a="cu" data-v="${i}"><small>White ${CUSTOM[i][0]+1}, black ${CUSTOM[i][1]+1}</small>${v?lab(v):'Blank'}</button>`).join('')}</div>`;
 // Choose what a custom square does. With a roll waiting on it, the roll is played as soon as it's set.
 const pick=(i,r)=>dlg(`<h3>Custom square: ${cuNm(i)}</h3><p>${r?'You rolled a blank square! Agree on what it does for the rest of this game.':'What should this square do this game?'}</p><div class="effs">${EFF.concat(r?[]:['']).map(v=>`<button data-a="cuSet" data-i="${i}" data-v="${v}" ${r?`data-w="${r[0]}" data-k="${r[1]}"`:''}>${v?TXT[v][0].toUpperCase()+TXT[v].slice(1):'Leave blank'}</button>`).join('')}</div><div class="row"><button class="ghost" data-a="close">Cancel</button></div>`,1);
-const cls=v=>v===''?' e':v==='TECH'?' tech':v==='D2'?' to':v==='M'?' m':v==='TO'?' to':v[1]==='F'?' ft':v[1]==='A'?' a1':'';
+const cls=v=>(/^[34]A?$/.test(v)?' p3':'')+(v.length>1&&v!=='TO'?' w':'')+(v===''?' e':v==='TECH'?' tech':v==='D2'?' to':v==='M'?' m':v==='TO'?' to':v[1]==='F'?' ft':v[1]==='A'?' a1':'');
 const lab=v=>v===''?'?':v==='M'?'MISS':v==='D2'?'STL':v==='TECH'?v:v[1]==='F'?v[0]+'FT':v[1]==='A'?v[0]+'+1':v;
 function chart(){const chip=S.chip,fb=live();
-  const cell=(s,w,k,v,top,alt)=>{const n=s==='T'?k:w,on=chip&&s==='M'&&chip.n===w;return `<button class="cl${on?' m chip':cls(v)}${alt?' alt':''}${s==='M'&&cuI(w-1,k-1)>=0?' cu':''}" data-a="shot" data-s="${s}" data-w="${w||''}" data-k="${k||''}" aria-label="${s==='M'?`White ${w}, black ${k}`:`${SHOT[s]}, rolled ${n}`}: ${on?'challenged, miss':TXT[v]}">${top?`<small>${n}</small>`:''}${on?'MISS':lab(v)}</button>`};
+  const cell=(s,w,k,v,top,alt)=>{const n=s==='T'?k:w,on=chip&&s==='M'&&chip.n===w;return `<button class="cl${on?' m chip':cls(v)}${s==='M'&&cuI(w-1,k-1)>=0?' cu':''}" data-a="shot" data-s="${s}" data-w="${w||''}" data-k="${k||''}" aria-label="${s==='M'?`White ${w}, black ${k}`:`${SHOT[s]}, rolled ${n}`}: ${on?'challenged, miss':TXT[v]}">${top?`<small>${n}</small>`:''}${on?'MISS':lab(v)}</button>`};
   const lane=(s,d)=>`<div class="lane"><div class="lb1">${SHOT[s]}<small>${d}</small></div>${COL[s].map((v,i)=>cell(s,s==='L'?i+1:0,s==='T'?i+1:0,v,1,i%2)).join('')}</div>`;
   if(fb)return `<div class="chart fb">${lane('L','1 white die')}${lane('T','1 black die')}</div>`;
-  return `<div class="chart"><div class="grid"><span></span>${FT.map((_,i)=>`<span class="h">${i+1}</span>`).join('')}${MID.map((r,i)=>`<span class="h rh">${i+1}</span>${r.map((v,j)=>cell('M',i+1,j+1,at(i,j),0,j%2)).join('')}`).join('')}</div></div>`}
-function court(shots,nba){const c=t=>nba&&TM[nba[t]]?TM[nba[t]][3]:t?'#1d3f8f':'#8f1d2c',X=(t,x)=>t?94-x:x,last=shots.length-1;
+  return `<div class="chart"><div class="grid"><span></span><span class="zone">1 black die <span>· safer</span></span><span></span><span class="zone r">2 black dice <span>· big plays</span></span><span></span>${FT.map((_,i)=>`${i===6?'<span></span>':''}<span class="h">${i+1}</span>`).join('')}${MID.map((r,i)=>`<span class="h rh">${i+1}</span>${r.map((v,j)=>(j===6?'<span></span>':'')+cell('M',i+1,j+1,at(i,j))).join('')}`).join('')}</div></div>`}
+function court(shots,nba){const c=t=>nba&&TM[nba[t]]?TM[nba[t]][3]:t?'#2b2624':'#c4501a',X=(t,x)=>t?94-x:x,last=shots.length-1;
   const half=`<rect x="0" y="17" width="19" height="16" fill="#5b4a42" fill-opacity=".55"/><path d="M0 17H19V33H0M19 19a6 6 0 0 1 0 12M0 3H14A23.75 23.75 0 0 1 14 47H0M4 22V28" /><circle cx="5.3" cy="25" r=".9" stroke="#e8501f"/>`;
   return `<svg class="court" viewBox="0 0 94 50" role="img" aria-label="Shot chart: ${shots.filter(s=>s.m).length} made, ${shots.filter(s=>!s.m).length} missed"><g fill="none" stroke="#fff" stroke-width=".45"><path d="M47 0V50"/><circle cx="47" cy="25" r="6"/>${half}<g transform="matrix(-1 0 0 1 94 0)">${half}</g></g>
   ${shots.map((s,i)=>{const x=X(s.t,s.x),b=i===last;return s.m?`<circle cx="${x}" cy="${s.y}" r="${b?1.5:1.05}" fill="${c(s.t)}" stroke="#fff" stroke-width="${b?.6:.3}"/>`:`<path d="M${x-1} ${s.y-1}l2 2m0-2l-2 2" stroke="${b?'#fff':'#2a1a0f'}" stroke-width="${b?.7:.45}" stroke-opacity="${b?1:.75}"/>`}).join('')}</svg>`}
-const dots=(n,m)=>`<span class="dots" aria-label="${n} left">${Array.from({length:Math.max(n,m)},(_,i)=>`<i class="${i<n?'':'u'}"></i>`).join('')}</span>`;
-function team(t){const has=S.off===t&&S.phase!=='over',half=[tos(S.target),chs(S.target)];
-  return `<div class="tm${has?' has':''}"><h2>${logo(S.nba[t])}${nm(t)}</h2><div class="pts">${S.score[t]}</div><div class="res"><span>Timeouts ${dots(S.to[t],half[0])}</span><span>Challenges ${dots(S.ch[t],half[1])}</span><span>Int. fouls ${dots(S.fo[t],FOULS)}</span></div></div>`}
+// Score gauge: 11 blocks that fill up on the way to the winning score.
+function gauge(v,max){const on=v?Math.max(1,Math.floor(11*Math.min(1,v/max))):0,P=(r,a)=>`${(50+r*Math.cos(a)).toFixed(2)} ${(50+r*Math.sin(a)).toFixed(2)}`;
+  return `<svg viewBox="0 0 100 52" aria-hidden="true">${Array.from({length:11},(_,i)=>{const w=Math.PI/11,a=Math.PI+i*w+.06,b=Math.PI+(i+1)*w-.06;return `<path d="M${P(46,a)}A46 46 0 0 1 ${P(46,b)}L${P(31,b)}A31 31 0 0 0 ${P(31,a)}Z" fill="${i<on?'var(--org)':'var(--tile2)'}" stroke="${i<on?'var(--org)':'var(--tile2)'}" stroke-width="2.5" stroke-linejoin="round"/>`}).join('')}</svg>`}
+function team(t){const has=S.off===t&&S.phase!=='over',r=(n,l,f)=>`<span class="${n?'':'z'}" aria-label="${n} ${f} left"><b>${n}</b>${l}</span>`;
+  return `<div class="tm${has?' has':''}"><h2>${logo(S.nba[t])}${nm(t)}</h2><div class="ga">${gauge(S.score[t],S.target)}<div class="pts">${S.score[t]}</div></div><div class="res">${r(S.to[t],'Time','timeouts')}${r(S.ch[t],'Chal','challenges')}${r(S.fo[t],'Foul','intentional fouls')}</div></div>`}
 function top(){return `<section class="sb">${team(0)}<div class="mid"><div class="per">${S.phase==='over'?'Final':S.half?'2nd':'1st'}</div><small>First to<br>${S.target}</small></div>${team(1)}</section>`}
-const foulBtn=()=>S.fr&&S.fo[S.fr.by]>0?`<div class="row"><button class="bad" data-a="foul">${nm(S.fr.by)}: intentional foul on that ${S.fr.n}${S.fr.and?'+1':''} (${S.fo[S.fr.by]} left)</button></div>`:'';
+const foulBtn=bare=>S.fr&&S.fo[S.fr.by]>0?`${bare?'':'<div class="row">'}<button class="bad" data-a="foul">${nm(S.fr.by)}: intentional foul on that ${S.fr.n}${S.fr.and?'+1':''} (${S.fo[S.fr.by]} left)</button>${bare?'':'</div>'}`:'';
 function panel(){const o=S.off,d=1-o,ph=S.phase,lg=S.log[S.log.length-1],last=lg?`<p class="last">Last: ${lg.team==null?'':esc(S.names[lg.team])+', '}${esc(lg.t)}</p>`:'';
   if(ph==='chal')return `<div class="sit"><b>${nm(d)}: place the MISS chip</b></div><div class="note">Tap any square in the white-die row you want to cover. If ${nm(o)} roll that number on the white die, it’s a miss. <button class="ghost" data-a="chalNo" style="margin-top:6px">Cancel</button></div>${chart()}`;
   if(ph==='shot'){const ok=S.ch[d]>0&&!S.noch&&!S.chip;
     if(live())return `<div class="sit"><b>${nm(o)} fast break!</b><span>Pick a layup or a three</span></div>${last}${chart()}<p class="last" style="margin-top:8px">Fast breaks can’t be challenged.</p>`;
-    return `<div class="sit"><b>${nm(o)} ${S.second?'second chance':'ball'}</b><span>Roll white, then 1 or 2 black</span></div>${last}${foulBtn()}
+    return `<div class="sit"><b>${nm(o)} ${S.second?'second chance':'ball'}</b><span>Roll white, then pick 1 or 2 black</span></div>${last}<div class="row duo">${foulBtn(1)}<button class="org" data-a="chal" ${ok?'':'disabled'}>${nm(d)}: challenge (${S.ch[d]} left)</button></div>
     ${S.chip?`<div class="note">${nm(d)} covered <b>white ${S.chip.n}</b>. Rolling it is a miss.</div>`:''}
-    ${chart()}<div class="row"><button data-a="chal" ${ok?'':'disabled'}>${nm(d)}: challenge (${S.ch[d]} left)</button></div>`}
+    ${chart()}`}
   if(ph==='last')return `<div class="prompt"><p class="big">${nm(o)} hit the winning shot!</p><p>${nm(d)} can use an intentional foul to wipe it out and make them shoot 2 free throws instead.</p><div class="row"><button class="pri" data-a="buzzer">Final buzzer: ${nm(o)} win</button></div>${foulBtn()}</div>`;
-  if(ph==='ft'){const f=S.ft;return `${foulBtn()}<div class="prompt"><p class="big">${nm(o)} free throw ${f.i+1} of ${f.n}</p><p>Roll 1 or 2 black dice and tap the total.${f.i?` Made ${f.made} so far.`:''}</p><div class="ftr">${FT.map((g,i)=>`<button class="cl${g?' g':' m'}" data-a="ft" data-k="${i+1}"><small>${i+1}</small>${g?'GOOD':'MISS'}</button>`).join('')}</div></div>`}
+  if(ph==='ft'){const f=S.ft;return `${foulBtn()}<div class="prompt"><p class="big">${nm(o)} ${f.tech?'technical free throw':`free throw ${f.i+1} of ${f.n}`}</p><p>${f.tech?'Make or miss, they get the ball back. ':''}Roll 1 or 2 black dice and tap the total.${f.i?` Made ${f.made} so far.`:''}</p><div class="ftr">${FT.map((g,i)=>`<button class="cl${g?' g':' m'}" data-a="ft" data-k="${i+1}"><small>${i+1}</small>${g?'GOOD':'MISS'}</button>`).join('')}</div></div>`}
   if(ph==='to')return `<div class="prompt"><p class="big">${nm(o)} ${S.d2?'had it stolen':'rolled a TO'}</p><p>${S.d2?`Spend a timeout to erase it and roll again, or ${nm(d)} score 2 and ${nm(o)} get the ball back.`:`Spend a timeout to erase it and roll again, or turn it over and give ${nm(d)} a fast break (a layup or a three).`}</p><div class="row"><button class="pri" data-a="timeout">Use timeout (${S.to[o]} left)</button><button class="bad" data-a="noTO">${S.d2?`${nm(d)} score 2`:'Turnover'}</button></div></div>`;
   if(ph==='board'){const b=S.bd,t=b.erase?`<button class="ghost" data-a="timeout">${nm(o)} timeout: erase the miss (${S.to[o]} left)</button>`:'';
     if(b.last)return `<div class="prompt"><p class="big">Missed the second chance</p><p>${nm(d)} get the ball, unless ${nm(o)} spend a timeout.</p><div class="row"><button class="pri" data-a="dead">${nm(d)} ball</button>${t}</div></div>`;
@@ -329,12 +343,12 @@ const dcard=(d,n)=>`<div class="dice-card">${n?`<h4>${n}</h4>`:''}<p class="mut"
 const dice=g=>g.dice?`<h3>Dice rolls</h3><div class="dice-grid">${[0,1].map(t=>dcard(g.dice[t],esc(g.names[t]))).join('')}</div>`:'';
 const plays=g=>`<ul class="log">${g.log.slice().reverse().map(e=>`<li class="${e.k}"><span>${e.team==null?'':esc(g.names[e.team])}</span><span>${esc(e.t)} <small class="mut">${e.p} · ${e.sc[0]}–${e.sc[1]}</small></span></li>`).join('')}</ul>`;
 function rulesV(){const sec=(t,a,o)=>`<details${o?' open':''}><summary>${t}</summary><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></details>`,h=x=>`<span class="hr">House rule</span> ${x}`;
-  return `<section class="rules"><p class="mut">Basketball Dice, as we play it. Lines marked <span class="hr">House rule</span> are our changes to the official rules. There are no Play Calls to draw: you pick your shot every time.</p>
+  return `<section class="rules"><p class="mut">Basketball Dice, as we play it. The board and the lines marked <span class="hr">House rule</span> are our own, so play off the screen, not the printed chart. There are no Play Calls to draw: you pick your shot every time.</p>
   ${sec('Quick start',['The defense may challenge.','Roll the white die, then 1 or 2 black dice.','Tap the square on the grid. The app does the rest.',h('First team to the score you picked wins.')],1)}
-  ${sec('Your shot',[h('Every normal possession is played on the main grid. The white die is your row. Once you see it, choose 1 or 2 black dice for the column.'),'One black die stays in columns 1–6: safer, mostly 2s. Two black dice reach 2–12, where the 3s are, along with more misses and TOs.','2FT and 3FT are free throws. 2+1 and 3+1 are a basket and one free throw.'])}
+  ${sec('Your shot',[h('Every normal possession is played on the main grid. The white die is your row. Once you see it, choose 1 or 2 black dice for the column.'),h('<b>Left half, 1 black die:</b> the safe play. Mostly 2s, few misses, hardly any turnovers.'),h('<b>Right half, 2 black dice:</b> the big play. That’s where the 3s are, with more misses and turnovers. Two dice can still land on the left side.'),'Some rows are better for the safe play and some for the big one, so look at your row before you choose.','2FT and 3FT are free throws. 2+1 and 3+1 are a basket and one free throw.'])}
   ${sec('Turnovers and fast breaks',['Roll a TO: spend a timeout to erase it, or turn it over. With no timeouts left it’s an automatic turnover.',h('A turnover gives the other team a <b>fast break</b>. They roll one die for a layup or a three instead of using the grid.'),h('<b>Layup:</b> white die, 2–6 is good for 2 points, 1 is a miss.'),h('<b>Three:</b> black die, 4–6 is good for 3 points, 1–3 is a miss.'),h('Fast breaks can’t be challenged.')])}
-  ${sec('Special squares',[h('<b>TECH</b> (white 6, black 12): a technical foul. Score 2 points and keep the ball for a new possession.'),h('<b>Three custom squares</b> (outlined): '+CUSTOM.map((_,i)=>cuNm(i)).join('; ')+'. They start blank every game. Fill them in at setup, or the app asks the first time one is rolled.'),h('<b>STL</b> is one of the custom choices: the defense steals it and scores 2, then the offense gets the ball back. A timeout erases it.')])}
-  ${sec('Intentional fouls',[h('2 per team for the whole game. They don’t refill at halftime.'),h('Right after the other team makes a basket, foul to wipe it out. They shoot 2 free throws instead, so a 3 or a 3+1 can’t be worth more than 2.'),h('Call it before the next roll. It works on fast breaks, and even on the winning shot.'),h('You can’t foul on a TECH, or when the square is already free throws.')])}
+  ${sec('Special squares',[h('<b>TECH</b> (white 6, black 12): a technical foul, like real life. Shoot 1 free throw, then you get the ball back whether it goes in or not.'),h('<b>Three custom squares</b> (outlined): '+CUSTOM.map((_,i)=>cuNm(i)).join('; ')+'. They start blank every game. Fill them in at setup, or the app asks the first time one is rolled.'),h('<b>STL</b> is one of the custom choices: the defense steals it and scores 2, then the offense gets the ball back. A timeout erases it.')])}
+  ${sec('Intentional fouls',[h('Each team gets 2 for every 25 points of the winning score: 2 in a game to 25, 4 to 50, 6 to 75, 8 to 100. They last the whole game and don’t refill at halftime.'),h('Right after the other team makes a basket, foul to wipe it out. They shoot 2 free throws instead, so a 3 or a 3+1 can’t be worth more than 2.'),h('Call it before the next roll. It works on fast breaks, and even on the winning shot.'),h('You can’t foul on a TECH, or when the square is already free throws.')])}
   ${sec('Rebounds',['After a miss, each team rolls one die. High roll gets the ball.',h('Ties go to the defense.'),h('An offensive rebound is one second chance on the main grid. Miss that too and the other team gets the ball.')])}
   ${sec('Free throws',['Roll 1 or 2 black dice for each free throw and match the total to the row. Odds of GOOD: 67% with one die, 72% with two.','Miss the last one and it’s a rebound.',h('No GOOD chip.')])}
   ${sec('Timeouts',['Erase a TO or a miss and roll again. That roll can’t be challenged.','You can’t erase a miss caused by a challenge, or a free throw.',h('You get 1 to 3 per half, depending on the winning score. Setup shows how many.')])}
@@ -382,10 +396,11 @@ function setup(){const lg=H.slice().sort((a,b)=>b.at-a.at)[0],dv=(k,v)=>draft[k]
   <p class="lbl">Custom squares (optional: leave blank to choose when one is rolled)</p>${cuRow(draft.cu||['','',''])}
   <label for="first">Tip-off: each team rolls a die. Who won?</label><select id="first"><option value="0">Away team</option><option value="1"${dv('first','0')==='1'?' selected':''}>Home team</option></select>
   <div class="row"><button class="pri" data-a="start">Tip off</button><button class="ghost" data-a="tab" data-v="rules">How to play</button></div><p class="mut">App version ${APPV}</p></section>`}
+const ICON={game:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.8 5.5c3.8 3.6 3.8 9.4 0 13M18.2 5.5c-3.8 3.6-3.8 9.4 0 13"/>',stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',log:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',rec:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 20h8"/>',rules:'<path d="M12 6c-2-1.5-5-2-8-1.5V18c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.500c-3-.5-6 0-8 1.500zM12 6v13"/>'};
 function render(){
   const tabs=S?[['game','Game'],['stats','Stats'],['log','Plays'],['rec','Records'],['rules','Rules']]:[['game','Setup'],['rec','Records'],['rules','Rules']];
   if(!tabs.some(t=>t[0]===tab))tab='game';
-  document.getElementById('nav').innerHTML=tabs.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${tab===k}">${l}</button>`).join('');
+  document.getElementById('nav').innerHTML=tabs.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${tab===k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('');
   if(tab==='rules'){app.innerHTML=rulesV();return}
   if(tab==='rec'){app.innerHTML=recordsv();return}
   if(!S){setup();return}
@@ -394,7 +409,7 @@ function render(){
   else if(tab==='log')app.innerHTML=top()+'<h3>Play by play</h3>'+plays(S)+tools;
   else app.innerHTML=top()+panel()+tools+court(S.shots,S.nba)}
 function party(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const c=document.createElement('canvas'),x=c.getContext('2d'),r=devicePixelRatio||1,W=innerWidth,Hh=innerHeight,R=Math.random,P=[],cols=['#ff9238','#ffffff','#93dc5c','#ff7487','#c98a4b'];let n=0;c.className='cf';c.width=W*r;c.height=Hh*r;x.scale(r,r);document.body.append(c);const t0=performance.now();
+  const c=document.createElement('canvas'),x=c.getContext('2d'),r=devicePixelRatio||1,W=innerWidth,Hh=innerHeight,R=Math.random,P=[],cols=['#f58b4c','#fbf7f1','#2b2624','#ffd976','#b9713a'];let n=0;c.className='cf';c.width=W*r;c.height=Hh*r;x.scale(r,r);document.body.append(c);const t0=performance.now();
   (function f(t){x.clearRect(0,0,W,Hh);if(t-t0<2500)for(let i=0;i<4;i++)P.push({x:R()*W,y:-20-R()*30,vy:3+R()*2.5,w:6+R()*6,h:8+R()*8,a:R()*6,va:(R()-.5)*.2,c:cols[n++%5]});
     let live=0;for(const p of P){if(p.y>Hh+20)continue;live++;p.y+=p.vy;p.x+=Math.sin(p.y/40);p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
     if(t-t0<2500||live)requestAnimationFrame(f);else c.remove()})(t0)}
@@ -404,7 +419,7 @@ document.addEventListener('input',e=>{if(/^(n[01]|target)$/.test(e.target.id))dr
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='yr'){yr=t.value;render()}else if(t.id==='imp'&&t.files[0])restore(t.files[0]);else if(/^pk[01]$/.test(t.id)&&t.value){draft['n'+t.id[2]]=t.value;render()}else if(/^t[01]$/.test(t.id)){draft[t.id]=t.value;render()}else if(t.id==='first')draft.first=t.value});
 document.addEventListener('load',e=>{const k=e.target.dataset&&e.target.dataset.lg;if(k){LOK.add(k);e.target.parentNode.classList.add('ok')}},true);
 document.addEventListener('error',e=>{const k=e.target.dataset&&e.target.dataset.lg;if(k){LBAD.add(k);e.target.remove()}},true);
-function boot(d){if(d&&d.S!==undefined){S=d.S;tab=d.tab||'game';draft=d.draft||{}}else S=ls.get('bd.game');if(S&&!S.target)upgrade();if(S){S.fo=S.fo||[FOULS,FOULS];S.cu=S.cu||['','',''];if(S.rr){S.rr.fo=S.rr.fo||S.fo.slice();S.rr.cu=S.rr.cu||S.cu.slice()}}if(S&&S.phase==='chal')S.phase='shot';render()}
+function boot(d){if(d&&d.S!==undefined){S=d.S;tab=d.tab||'game';draft=d.draft||{}}else S=ls.get('bd.game');if(S&&!S.target)upgrade();if(S){S.fo=S.fo||[fouls(S.target),fouls(S.target)];S.cu=S.cu||['','',''];if(S.rr){S.rr.fo=S.rr.fo||S.fo.slice();S.rr.cu=S.rr.cu||S.cu.slice()}}if(S&&S.phase==='chal')S.phase='shot';render()}
 // A game left unfinished in the first version (quarters): keep its score and play on to a target.
 function upgrade(){if(S.phase==='over'){S=null;ls.set('bd.game',null);return}
   const hi=Math.max(...S.score);S.target={t50:50,t100:100}[S.len]||Math.max(S.len==='q8'?55:35,hi+6);S.half=hi>=S.target/2;for(const k of ['len','line','qtr','i','cold','miss'])delete S[k];refill();
