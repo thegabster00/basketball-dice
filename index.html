@@ -160,6 +160,9 @@ body{transition:background .3s}
 // Layup and three are only taken on a fast break (after the other team's turnover), with our own better odds:
 // layup misses on 1, three misses on 1, 2 and 3.
 const COL={L:['M','2','2','2','2','2'],T:['M','M','M','3','3','3']};
+// Called moves have better rows of their own, worth about 2.2 points against 1.8 for a normal possession.
+const MCOL={cross:['M','2','2','2A','2A','2A'],step:['M','M','3','3','3','3']};
+const col=s=>S.mvc&&S.phase!=='lock'?MCOL[S.mvc]:COL[s];
 // The main grid: rows are the white die, columns the black total. Our own layout: the left half (one black die) is
 // safer 2-point play, the right half (two black dice) has the 3s along with more misses and turnovers.
 // Per roll: one die misses 22% and turns it over 6%, two dice 26% and 10%; both average about 1.5 points.
@@ -188,7 +191,7 @@ const lenHint=v=>okT(v)?`${tos(+v)} timeout${tos(+v)>1?'s':''} and ${chs(+v)} ch
 // NBA teams (visual only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['atl','ATL','Atlanta Hawks','#E03A3E','#C1D32F'],['bos','BOS','Boston Celtics','#007A33','#BA9653'],['bkn','BKN','Brooklyn Nets','#111111','#FFFFFF'],['cha','CHA','Charlotte Hornets','#1D1160','#00788C'],['chi','CHI','Chicago Bulls','#CE1141','#111111'],['cle','CLE','Cleveland Cavaliers','#860038','#FDBB30'],['dal','DAL','Dallas Mavericks','#00538C','#B8C4CA'],['den','DEN','Denver Nuggets','#0E2240','#FEC524'],['det','DET','Detroit Pistons','#C8102E','#1D42BA'],['gs','GSW','Golden State Warriors','#1D428A','#FFC72C'],['hou','HOU','Houston Rockets','#CE1141','#C4CED4'],['ind','IND','Indiana Pacers','#002D62','#FDBB30'],['lac','LAC','LA Clippers','#C8102E','#1D428A'],['lal','LAL','Los Angeles Lakers','#552583','#FDB927'],['mem','MEM','Memphis Grizzlies','#5D76A9','#12173F'],['mia','MIA','Miami Heat','#98002E','#F9A01B'],['mil','MIL','Milwaukee Bucks','#00471B','#EEE1C6'],['min','MIN','Minnesota Timberwolves','#0C2340','#78BE20'],['no','NOP','New Orleans Pelicans','#0C2340','#C8102E'],['ny','NYK','New York Knicks','#006BB6','#F58426'],['okc','OKC','Oklahoma City Thunder','#007AC1','#EF3B24'],['orl','ORL','Orlando Magic','#0077C0','#C4CED4'],['phi','PHI','Philadelphia 76ers','#006BB6','#ED174C'],['phx','PHX','Phoenix Suns','#1D1160','#E56020'],['por','POR','Portland Trail Blazers','#E03A3E','#111111'],['sac','SAC','Sacramento Kings','#5A2D81','#63727A'],['sa','SAS','San Antonio Spurs','#111111','#C4CED4'],['tor','TOR','Toronto Raptors','#CE1141','#111111'],['utah','UTA','Utah Jazz','#002B5C','#F9A01B'],['wsh','WAS','Washington Wizards','#002B5C','#E31837']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='13 (Dec 23)';
+const APPV='14 (Dec 23)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -231,7 +234,7 @@ const scorePct=(w,d,k)=>{const p=dieP(d);let a=0,n=0;for(const c in p){n+=p[c];c
 function lock(w,d,k){const t=1-S.off;S.ch[t]--;S.st[t].cha++;S.lk[t].push(w);S.chip={w,d,k};S.fr=null;S.phase='shot';fx={t:S.off,at:[19,25],end:'none',say:'LOCKDOWN!'};
   log(`Lockdown, black ${k} covered`,t)}
 // ---- Offense: moves, called before the roll ----
-// The team with the ball chooses a fast-break style shot: a crossover is the layup roll, a step back is the three. S.mvc holds the
+// The team with the ball chooses its shot: a crossover is a layup, a step back is a three (see MCOL). S.mvc holds the
 // call until the roll. It can't be challenged, and it gets out of a lockdown. The counts last the whole game.
 const MOVE={cross:['Crossover','L'],step:['Step back','T']};
 function move(m){const o=S.off;S.mv[m][o]--;S.st[o][m==='cross'?'cx':'sx']++;S.mvc=m;S.fr=null;S.chip=null;S.noch=true;S.phase='shot';fx={t:o,at:[19,25],end:'none',say:MOVE[m][0].toUpperCase()+'!'};log(m==='cross'?'Crossover: driving for a layup':'Step back: pulling up for three',o)}
@@ -250,7 +253,7 @@ function end(turnover){const t=S.off;S.st[t].ps++;
 function spot(s){const R=Math.random,r=s==='L'?1.5+R()*3.5:s==='M'?9+R()*11:25+R()*3,a=(R()*2-1)*(s==='T'?1:1.2);
   return [Math.min(45,5.3+r*Math.cos(a)),Math.max(2,Math.min(48,25+r*Math.sin(a)))].map(v=>+v.toFixed(1))}
 function shoot(s,w,b){const o=S.off,st=S.st[o],lk=s==='M'?S.chip:null,cov=!!lk&&lk.k===b,tag=lk?`Locked row ${w}, black ${b}`:s==='M'?`White ${w}, black ${b}`:`${S.mvc==='cross'?'Crossover layup':S.mvc==='step'?'Step-back three':'Fast-break '+SHOT[s].toLowerCase()} (rolled ${w||b})`,mc=S.mvc;
-  const v=cov?'M':s==='M'?at(w-1,b-1):COL[s][(s==='L'?w:b)-1];
+  const v=cov?'M':s==='M'?at(w-1,b-1):col(s)[(s==='L'?w:b)-1];
   S.rr=null;S.fr=null;S.d2=false;S.rr=copy({...S,log:[],dice:null});
   const hit=!!lk&&v==='M'; // any miss on a locked-down roll belongs to the defense
   if(w&&!lk)S.dice[o].w[w-1]++;if(b)S.dice[o].b[b-1]++;
@@ -400,7 +403,7 @@ const lab=v=>v===''?'?':v==='M'?'MISS':v==='D2'?'STL':v==='TECH'?v:v[1]==='F'?v[
 let lkp=null;
 function chart(){const lk=S.phase==='lock',chip=lk?lkp:S.chip,fb=live()&&!lk,used=lk?S.lk[1-S.off]:[];
   const cell=(s,w,k,v,top,alt)=>{const n=s==='T'?k:w,on=chip&&s==='M'&&chip.w===w&&chip.k===k,no=s==='M'&&(lk?used.includes(w):chip&&(chip.w!==w||!inPlay(chip.d,k)));return `<button class="cl${on?' m chip':cls(v)}${s==='M'&&cuI(w-1,k-1)>=0?' cu':''}" data-a="shot" data-s="${s}" data-w="${w||''}" data-k="${k||''}" ${no?'disabled':''} aria-label="${s==='M'?`White ${w}, black ${k}`:`${SHOT[s]}, rolled ${n}`}: ${on?'covered, miss':TXT[v]}">${top?`<small>${n}</small>`:''}${on?'MISS':lab(v)}</button>`};
-  const lane=(s,d)=>`<div class="lane"><div class="lb1">${SHOT[s]}<small>${d}</small></div>${COL[s].map((v,i)=>cell(s,s==='L'?i+1:0,s==='T'?i+1:0,v,1,i%2)).join('')}</div>`;
+  const lane=(s,d)=>`<div class="lane"><div class="lb1">${SHOT[s]}<small>${d}</small></div>${col(s).map((v,i)=>cell(s,s==='L'?i+1:0,s==='T'?i+1:0,v,1,i%2)).join('')}</div>`;
   const only=!lk&&S.mvc&&MOVE[S.mvc][1];
   if(fb||only)return `<div class="chart fb">${only==='T'?'':lane('L','1 white die')}${only==='L'?'':lane('T','1 black die')}</div>`;
   return `<div class="chart"><div class="grid"><span></span>${FT.map((_,i)=>`${i===6?'<span></span>':''}<span class="h">${i+1}</span>`).join('')}${MID.map((r,i)=>`<span class="h rh">${i+1}</span>${r.map((v,j)=>(j===6?'<span></span>':'')+cell('M',i+1,j+1,at(i,j))).join('')}`).join('')}</div></div>`}
@@ -457,8 +460,8 @@ function panel(){const o=S.off,d=1-o,ph=S.phase,lg=S.log[S.log.length-1],last=lg
     <button data-a="goSteal"><b>Go for the steal</b>Roll one die. 5–6: you take the ball on a fast break. 3–4: play on. 1–2: you’re beaten and they get a fast break.</button></div>
     <p class="mut" style="margin:10px 0">You can also save a challenge to box out after a miss and take the rebound.</p>${back}</div>`}
   if(ph==='off')return `<div class="prompt"><p class="big">${nm(o)} on offense</p><div class="calls">
-    <button data-a="move" data-v="cross" ${S.mv.cross[o]?'':'disabled'}><b>Crossover · ${S.mv.cross[o]} left</b>Drive for a layup. Roll the white die: 2–6 is good for 2, 1 is a miss.</button>
-    <button data-a="move" data-v="step" ${S.mv.step[o]?'':'disabled'}><b>Step back · ${S.mv.step[o]} left</b>Pull up for a three. Roll one black die: 4–6 is good for 3, 1–3 is a miss.</button></div><p class="mut" style="margin:10px 0">${S.chip?'Either one gets you out of the lockdown.':'The defense can’t challenge either one.'}</p>${back}</div>`;
+    <button data-a="move" data-v="cross" ${S.mv.cross[o]?'':'disabled'}><b>Crossover · ${S.mv.cross[o]} left</b>Drive for a layup. Roll the white die: 2–3 is good for 2, 4–6 is a 2+1, 1 is a miss.</button>
+    <button data-a="move" data-v="step" ${S.mv.step[o]?'':'disabled'}><b>Step back · ${S.mv.step[o]} left</b>Pull up for a three. Roll one black die: 3–6 is good for 3, 1–2 is a miss.</button></div><p class="mut" style="margin:10px 0">${S.chip?'Either one gets you out of the lockdown.':'The defense can’t challenge either one.'}</p>${back}</div>`;
   if(ph==='steal')return `<div class="prompt"><p class="big">${nm(d)} go for the steal</p><p>Roll one die and tap it.</p><div class="ftr stl">${[1,2,3,4,5,6].map(n=>`<button class="cl${n<3?' m':n>4?' to':''}" data-a="steal" data-v="${n}"><small>${n}</small>${n<3?'BEATEN':n>4?'STEAL':'PLAY ON'}</button>`).join('')}</div><div class="row">${back}</div></div>`;
   if(ph==='lock'){const q=lkp,b=(n,l)=>inPlay(n,q.k)?`<button class="pri" data-a="lockIn" data-v="${n}">${l}<small>scores ${scorePct(q.w,n,q.k)}%</small></button>`:'';
     return `<div class="sit"><div><b>${nm(d)} lockdown</b><p class="last">${q?`Row ${q.w}, black ${q.k} covered. How many dice?`:`Tap the number to cover, in the row you want.${S.lk[d].length?' Dimmed rows were used this half.':''}`}</p></div>${back}</div><div class="row duo lkb">${q?b(1,'1 black die')+b(2,'2 black dice'):'<span></span>'}</div>${chart()}`}
@@ -497,7 +500,7 @@ function rulesV(){const sec=(t,a,o)=>`<details${o?' open':''}><summary>${t}</sum
   ${sec('Rebounds',['After a miss, each team rolls one die. High roll gets the ball.',h('Ties go to the defense.'),h('An offensive rebound is one second chance on the main grid. Miss that shot too and the other team gets the ball. (Missed free throws can always be rebounded.)')])}
   ${sec('Free throws',['Roll 1 or 2 black dice for each free throw and match the total to the row. Odds of GOOD: 67% with one die, 72% with two.','Miss the last one and it’s always a rebound, even on a second chance. The only exception is a technical free throw, where the shooter’s team gets the ball either way.',h('No GOOD chip.')])}
   ${sec('Timeouts',['Erase a TO or a miss and roll again. That roll can’t be challenged.','You can’t erase a miss on a lockdown, or a free throw.',h('Each team gets 1 per half for every 25 points of the winning score: 1 in a game to 25, 2 to 50, 3 to 75, 4 to 100. They refill at halftime.')])}
-  ${sec('Offense: moves',[h('Each team gets 1 crossover and 1 step back for every 25 points of the winning score: 1 of each to 25, 2 of each to 50, 4 of each to 100. They last the whole game and don’t refill at halftime.'),h('Call one before you roll and you take that shot instead of using the grid.'),h('<b>Crossover:</b> the fast-break layup. White die, 2–6 is good for 2 points, 1 is a miss.'),h('<b>Step back:</b> the fast-break three. Black die, 4–6 is good for 3 points, 1–3 is a miss.'),h('The defense can’t challenge either one. If you’ve been locked down, a move gets you out of it and the challenge is still spent.'),h('A miss is rebounded as usual. If you use a timeout to erase it, you roll the same move again for free.')])}
+  ${sec('Offense: moves',[h('Each team gets 1 crossover and 1 step back for every 25 points of the winning score: 1 of each to 25, 2 of each to 50, 4 of each to 100. They last the whole game and don’t refill at halftime.'),h('Call one before you roll and you take that shot instead of using the grid.'),h('<b>Crossover:</b> a layup with contact. White die: 2–3 is good for 2 points, 4–6 is a 2+1, and 1 is a miss.'),h('<b>Step back:</b> an open three. Black die: 3–6 is good for 3 points, 1–2 is a miss.'),h('Both are better than a normal roll, and better than the same shots on a fast break.'),h('The defense can’t challenge either one. If you’ve been locked down, a move gets you out of it and the challenge is still spent.'),h('A miss is rebounded as usual. If you use a timeout to erase it, you roll the same move again for free.')])}
   ${sec('Defense: challenges',[h('Each team gets 2 to 6 challenges per half, depending on the winning score. Spend each one on a lockdown, a steal or a box out. Only one call per roll.'),h('<b>Lockdown</b> (before the roll): pick the white-die row, choose 1 or 2 black dice, and cover one number in that row. The offense rolls only the black dice. The covered number is a miss. Any miss on that roll goes straight to the defense, with no rebound and no timeout. You can lock each row once per half.'),h('<b>Steal</b> (before the roll): roll one die. 5–6 takes the ball and you’re on a fast break. 3–4, play goes on. 1–2, you’re beaten and the offense gets a fast break. A timeout can’t undo a steal.'),h('<b>Box out</b> (after a miss): take the rebound with no dice-off. It works on missed free throws too.'),h('You can’t call a lockdown or a steal on a fast break, on free throws, or right after a timeout.')])}
   ${sec('Winning',['Pick any winning score from 5 to 999. The first team to reach it wins on the spot.','Halftime comes when a team reaches half that score. Timeouts and challenges refill.'])}
   <p class="mut">Based on the official rules of Basketball Dice by The Board Haus. This is a fan-made app and isn’t affiliated with them.</p></section>`}
