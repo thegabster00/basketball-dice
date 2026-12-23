@@ -1,7 +1,7 @@
 {
   "name": "Basketball Dice Tracker",
   "short_name": "Basketball Dice",
-  "description": "Tap the square you roll; score, possessions, rebounds, fouls and a full box score are tracked for you.",
+  "description": "Tap the square you roll; score, rebounds, fouls, fast breaks and a full box score are tracked for you.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
