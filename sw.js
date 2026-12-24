@@ -1,7 +1,7 @@
 // Offline support. Pages come from the network first so updates arrive; the stored copy is used only offline.
 // Football Dice is on the same address (thegabster00.github.io), so only ever delete this app's own caches (bd-...).
-const V = 'bd-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'bd-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cash.mp3'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
     e.waitUntil(net.then(refill).catch(() => {}));
     return;
   }
-  // Our icons, the fonts and team logos: stored copy first. Anything else: leave alone.
+  // Our icons and sound, the fonts and team logos: stored copy first. Anything else: leave alone.
   if (url.origin !== location.origin && !/(fonts\.(googleapis|gstatic)|a\.espncdn)\.com$/.test(url.hostname)) return;
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
     if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); }

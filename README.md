@@ -12,4 +12,9 @@ Open the site in Safari, tap **Share**, then **Add to Home Screen**. It runs ful
 
 - `index.html`: the whole app
 - `sw.js`: offline caching (raise `V` when icons change)
+- `cash.mp3`: the cash register sound on made threes
 - `manifest.webmanifest` and the icons: Home Screen app details
+
+## Credits
+
+Cash register sound: [Cash Register Purchase](https://freesound.org/people/Zott820/sounds/209578/) by Zott820, public domain (CC0), trimmed and re-encoded. It is mixed from [184438](https://freesound.org/people/CapsLok/sounds/184438/) by CapsLok (CC0), [142895](https://freesound.org/people/ceremonialchapstick/sounds/142895/) by ceremonialchapstick (CC0) and [coinbank.wav](https://freesound.org/people/UncleSigmund/sounds/36328/) by UncleSigmund ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
