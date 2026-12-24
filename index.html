@@ -183,21 +183,24 @@ const MID=[
 const CUSTOM=[[1,4],[2,8],[4,7]],cuI=(r,c)=>CUSTOM.findIndex(([a,b])=>a===r&&b===c);
 const at=(r,c)=>{const i=cuI(r,c);return i<0?MID[r][c]:S.cu[i]};
 const EFF=['2','3','4','2F','3F','2A','3A','TECH','M','TO','D2'];
-const moves=t=>({cross:[0,1].map(()=>Math.max(1,Math.floor(t/25))),step:[0,1].map(()=>Math.max(1,Math.floor(t/25)))}); // per team, whole game
+// Moves come in sets: 1 crossover and 1 step back for each 25 points a team scores on its way to the target. A set is lost if it isn't
+// used before the team's own score reaches the next 25. Leftover points (like 50-60 in a game to 60) belong to the last set.
+const moves=()=>({cross:[1,1],step:[1,1]}),sets=t=>Math.max(1,Math.floor(t/25)),setOf=(sc,t)=>Math.min(sets(t)-1,Math.floor(sc/25));
+const setEnd=(sc,t)=>{const n=setOf(sc,t);return n===sets(t)-1?t:(n+1)*25}; // the score where this set runs out
 const fouls=t=>Math.max(2,2*Math.floor(t/25)); // intentional fouls per team, per game: 2 for every 25 points of the target
 const FT=[1,0,1,1,1,0,1,1,1,0,1,0]; // free-throw row: black total 1-12, 1 = GOOD
 const SHOT={L:'Layup',M:'Grid',T:'Three'};
-// First to `target`. Timeouts and challenges per half grow with the target.
-const tos=t=>Math.max(1,Math.floor(t/25)),chs=t=>Math.max(2,Math.min(6,Math.round(t/12.5)));
+// First to `target`. Timeouts (per half) and challenges (whole game) grow with the target: 1 for every 25 points.
+const tos=t=>Math.max(1,Math.floor(t/25)),chs=t=>Math.max(1,Math.floor(t/25));
 // Lengths from the first version of the app, for games already in the records.
 const OLD={q5:'4 quarters of 5',q8:'4 quarters of 8',t50:'First to 50',t100:'First to 100'};
 const lenOf=g=>g.target?'First to '+g.target:OLD[g.len]||'';
 const okT=v=>/^\d+$/.test(String(v).trim())&&+v>=5&&+v<=999;
-const lenHint=v=>okT(v)?`${tos(+v)} timeout${tos(+v)>1?'s':''} and ${chs(+v)} challenges each per half, and ${fouls(+v)} intentional fouls, ${moves(+v).cross[0]} crossover${+v<50?'':'s'} and ${moves(+v).step[0]} step back${+v<50?'':'s'} each for the game`:'Type a score from 5 to 999';
+const lenHint=v=>{if(!okT(v))return 'Type a score from 5 to 999';const n=tos(+v),c=chs(+v),k=sets(+v);return `Each team gets ${n} timeout${n>1?'s':''} per half, plus ${c} challenge${c>1?'s':''} and ${fouls(+v)} intentional fouls for the game. ${k>1?'You get a new crossover and step back every 25 points you score.':'You get 1 crossover and 1 step back.'}`};
 // NBA teams (visual only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['atl','ATL','Atlanta Hawks','#E03A3E','#C1D32F'],['bos','BOS','Boston Celtics','#007A33','#BA9653'],['bkn','BKN','Brooklyn Nets','#111111','#FFFFFF'],['cha','CHA','Charlotte Hornets','#1D1160','#00788C'],['chi','CHI','Chicago Bulls','#CE1141','#111111'],['cle','CLE','Cleveland Cavaliers','#860038','#FDBB30'],['dal','DAL','Dallas Mavericks','#00538C','#B8C4CA'],['den','DEN','Denver Nuggets','#0E2240','#FEC524'],['det','DET','Detroit Pistons','#C8102E','#1D42BA'],['gs','GSW','Golden State Warriors','#1D428A','#FFC72C'],['hou','HOU','Houston Rockets','#CE1141','#C4CED4'],['ind','IND','Indiana Pacers','#002D62','#FDBB30'],['lac','LAC','LA Clippers','#C8102E','#1D428A'],['lal','LAL','Los Angeles Lakers','#552583','#FDB927'],['mem','MEM','Memphis Grizzlies','#5D76A9','#12173F'],['mia','MIA','Miami Heat','#98002E','#F9A01B'],['mil','MIL','Milwaukee Bucks','#00471B','#EEE1C6'],['min','MIN','Minnesota Timberwolves','#0C2340','#78BE20'],['no','NOP','New Orleans Pelicans','#0C2340','#C8102E'],['ny','NYK','New York Knicks','#006BB6','#F58426'],['okc','OKC','Oklahoma City Thunder','#007AC1','#EF3B24'],['orl','ORL','Orlando Magic','#0077C0','#C4CED4'],['phi','PHI','Philadelphia 76ers','#006BB6','#ED174C'],['phx','PHX','Phoenix Suns','#1D1160','#E56020'],['por','POR','Portland Trail Blazers','#E03A3E','#111111'],['sac','SAC','Sacramento Kings','#5A2D81','#63727A'],['sa','SAS','San Antonio Spurs','#111111','#C4CED4'],['tor','TOR','Toronto Raptors','#CE1141','#111111'],['utah','UTA','Utah Jazz','#002B5C','#F9A01B'],['wsh','WAS','Washington Wizards','#002B5C','#E31837']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='17 (Dec 24)';
+const APPV='18 (Dec 24)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -210,7 +213,7 @@ const save=()=>ls.set('bd.game',S);
 function logo(ab){const t=TM[ab];if(!t)return '';
   return `<span class="lg${LOK.has(ab)?' ok':''}" style="--p:${t[3]};--s:${t[4]}" title="${t[2]}"><b>${t[1]}</b>${LBAD.has(ab)||window.claude?'':`<img src="https://a.espncdn.com/i/teamlogos/nba/500/${ab}.png" alt="" data-lg="${ab}">`}</span>`}
 function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2600)}
-function act(fn){undo.push(JSON.stringify(S));if(undo.length>150)undo.shift();const was=S.phase,half=S.half;fx=null;fn();syncHist();save();render();
+function act(fn){undo.push(JSON.stringify(S));if(undo.length>150)undo.shift();const was=S.phase,half=S.half;fx=null;fresh25='';fn();syncHist();save();render();
   const won=S.phase==='over'&&was!=='over',f=fx||{t:S.off,at:[19,25],end:'none',say:'',quiet:1};if(won)f.win=S.score[0]>S.score[1]?0:1;else if(S.half&&!half)f.half=1;
   if(fx||won||f.half)play(f)}
 // A finished game is saved once; undoing past the final buzzer takes it back out.
@@ -225,11 +228,14 @@ const pn=()=>S.half?'2nd half':'1st half';
 const live=()=>S.fb&&!S.second; // the fast-break roll itself
 function log(t,team,k){S.log.push({t,team,k:k||'',p:pn(),sc:S.score.slice()})}
 function fresh(names,nba,target,first){return{gid:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),names,nba,target,tip:first,score:[0,0],half:false,
-  to:[tos(target),tos(target)],ch:[chs(target),chs(target)],fo:[fouls(target),fouls(target)],cu:['','',''],fr:null,lk:[[],[]],mv:moves(target),mvc:null,hot:[0,0],off:first,phase:'shot',second:false,fb:false,noch:false,chip:null,ft:null,rr:null,st:[ST(),ST()],dice:[{w:Array(6).fill(0),b:Array(12).fill(0)},{w:Array(6).fill(0),b:Array(12).fill(0)}],shots:[],log:[]}}
+  to:[tos(target),tos(target)],ch:[chs(target),chs(target)],fo:[fouls(target),fouls(target)],cu:['','',''],fr:null,lk:[[],[]],mv:moves(),ms:[0,0],mvc:null,hot:[0,0],off:first,phase:'shot',second:false,fb:false,noch:false,chip:null,ft:null,rr:null,st:[ST(),ST()],dice:[{w:Array(6).fill(0),b:Array(12).fill(0)},{w:Array(6).fill(0),b:Array(12).fill(0)}],shots:[],log:[]}}
 function start(t,fb){Object.assign(S,{off:t,phase:'shot',fb:!!fb,noch:!!fb,second:false,chip:null,mvc:null,ft:null,rr:null})}
 function finish(){S.phase='over';S.rr=null;const w=S.score[0]>S.score[1]?0:1;log(`Final buzzer: ${S.names[w]} win ${S.score[w]}–${S.score[1-w]}`,w,'score')}
-function refill(){S.lk=[[],[]];S.to=[tos(S.target),tos(S.target)];S.ch=[chs(S.target),chs(S.target)]}
-function add(n,basket){const t=S.off;S.score[t]+=n;const s=S.st[t];if(live())s.fbp+=n;if(S.second)s.scp+=n;s.lead=Math.max(s.lead,S.score[t]-S.score[1-t]);
+function refill(){S.lk=[[],[]];S.to=[tos(S.target),tos(S.target)]}
+// After a team scores: moving into its next 25 points swaps any unused moves for a new set.
+let fresh25='';
+function bump(t){const n=setOf(S.score[t],S.target);if(n<=S.ms[t]||S.score[t]>=S.target)return;S.ms[t]=n;S.mv.cross[t]=S.mv.step[t]=1;fresh25=`${S.names[t]}: new crossover and step back`;toast(fresh25)}
+function add(n,basket){const t=S.off;S.score[t]+=n;const s=S.st[t];if(live())s.fbp+=n;if(S.second)s.scp+=n;s.lead=Math.max(s.lead,S.score[t]-S.score[1-t]);bump(t);
   if(S.score[t]<S.target)return false;
   // A winning basket can still be wiped out by an intentional foul.
   if(basket&&S.fr&&S.fo[1-t]>0)S.phase='last';else finish();if(fx)fx.slow=1;return true}
@@ -248,14 +254,14 @@ const MOVE={cross:['Crossover','L'],step:['Step back','T']};
 function move(m){const o=S.off;S.mv[m][o]--;S.st[o][m==='cross'?'cx':'sx']++;S.mvc=m;S.fr=null;S.chip=null;S.noch=true;S.phase='shot';fx={t:o,at:[19,25],end:'none',say:MOVE[m][0].toUpperCase()+'!'};log(m==='cross'?'Crossover: driving for a layup':'Step back: pulling up for three',o)}
 // Steal: the defense rolls one die before the shot. 5-6 takes the ball, 1-2 gets beaten for a fast break, 3-4 play on.
 function steal(n){const o=S.off,t=1-o;S.ch[t]--;S.st[t].sta++;S.fr=null;S.noch=true;S.phase='shot';
-  if(n>=5){S.st[t].stl++;fx={t:o,at:[28.5,25],end:'steal',say:'STOLEN!'};log(`Goes for the steal (rolled ${n}): got it!`,t,'score');S.d2=false;turnover();return}
+  if(n>=5){S.st[t].stl++;fx={t:o,at:[28.5,25],end:'steal',say:'STOLEN!',cheer:[t,.8]};log(`Goes for the steal (rolled ${n}): got it!`,t,'score');S.d2=false;turnover();return}
   if(n<=2){log(`Goes for the steal (rolled ${n}): beaten, fast break for ${S.names[o]}`,t,'bad');S.fb=true;S.second=false;fx={t:o,at:[19,25],end:'none',say:'BEATEN!'};return}
   log(`Goes for the steal (rolled ${n}): no luck, play on`,t);fx={t:o,at:[19,25],end:'none',say:'NO STEAL'}}
 // Box out: after a miss, the defense takes the rebound with no dice-off.
 function boxOut(){const t=1-S.off;S.ch[t]--;S.st[t].bx++;log('Box out: takes the rebound',t);fx={t:S.off,at:[19,25],end:'none',say:'BOX OUT!'};defBoard()}
 // The possession is over: halftime comes when a team reaches half the target, then it's the other team's ball.
 function end(turnover){const t=S.off;S.st[t].ps++;
-  if(!S.half&&Math.max(...S.score)>=S.target/2){log(`Halftime: ${S.score[0]}–${S.score[1]}. Timeouts and challenges refill`,null);S.half=true;refill();toast('Halftime: timeouts and challenges refill')}
+  if(!S.half&&Math.max(...S.score)>=S.target/2){log(`Halftime: ${S.score[0]}–${S.score[1]}. Timeouts refill`,null);S.half=true;refill();toast('Halftime: timeouts refill'+(fresh25?`. ${fresh25}`:''))}
   start(1-t,turnover)}
 // Where a shot lands on the court drawing (feet; team 0 shoots at the left basket, team 1 at the right).
 function spot(s){const R=Math.random,r=s==='L'?1.5+R()*3.5:s==='M'?9+R()*11:25+R()*3,a=(R()*2-1)*(s==='T'?1:1.2);
@@ -268,14 +274,14 @@ function shoot(s,w,b){const o=S.off,st=S.st[o],lk=s==='M'?S.chip:null,cov=!!lk&&
   S.chip=null;S.mvc=null;S.noch=false;
   const wasHot=S.hot[o]>=3,old=S.score[o],[px,py]=spot(v[0]==='3'||v[0]==='4'?'T':s),plot=m=>{S.shots.push({t:o,s,m,x:px,y:py})},show=(end,say,o2)=>{fx={t:o,at:[px,py],end,say,old:o2,style:mc||(s==='L'?'layup':''),fire:wasHot}};
   if(hit){S.st[1-o].chw++}
-  if(hit||v==='M'){S.hot[o]=0;st[s+'a']++;plot(0);show(hit?'block':'miss',hit?'BLOCKED!':'MISS');log(`${tag}: ${hit?'shut down, no good':'miss'}`,o);missed(s,hit);return}
+  if(hit||v==='M'){S.hot[o]=0;st[s+'a']++;plot(0);show(hit?'block':'miss',hit?'BLOCKED!':'MISS');if(hit)fx.cheer=[1-o,.7];log(`${tag}: ${hit?'shut down, no good':'miss'}`,o);missed(s,hit);return}
   // A technical goes against the team that rolled it: the other team shoots 1 free throw and has the ball next, make or miss.
   if(v==='TECH'){show('none','TECH!');st.tc++;st.ps++;log(`${tag}: technical foul! ${S.names[1-o]} shoot 1 free throw and get the ball`,o,'bad');Object.assign(S,{off:1-o,second:false,fb:false,rr:null,ft:{n:1,i:0,made:0,tech:1},phase:'ft'});return}
   if(v==='D2'){show('steal','STOLEN!');S.d2=true;log(`${tag}: stolen! ${S.names[1-o]} score 2`,o,'bad');if(S.to[o]>0)S.phase='to';else turnover();return}
   if(v==='TO'){show('steal','TURNOVER');log(`${tag}: TO`,o,'bad');if(S.to[o]>0)S.phase='to';else turnover();return}
   const n=+v[0],x=v[1];
   if(x==='F'){show('none',`FOUL! ${n} SHOTS`);st.fl++;S.ft={n,i:0,made:0};S.phase='ft';log(`${tag}: fouled, ${n} free throws`,o);return}
-  st[s+'a']++;st[s+'m']++;plot(1);show('in',x==='A'?`+${n} AND 1!`:'+'+n,old);fx.cash=n>=3;if(mc)st.mvp+=n;S.hot[o]++;if(S.hot[o]===3)fx.say+=' ON FIRE!';if(s==='L'&&Math.random()<.45){fx.dunk=1;fx.say='DUNK! '+fx.say}
+  st[s+'a']++;st[s+'m']++;plot(1);show('in',x==='A'?`+${n} AND 1!`:'+'+n,old);fx.cash=n>=3;if(mc)st.mvp+=n;if(n>=3||x==='A'||mc)fx.cheer=[o,n>=3&&x==='A'?1:.8];S.hot[o]++;if(S.hot[o]===3)fx.say+=' ON FIRE!';if(s==='L'&&Math.random()<.45){fx.dunk=1;fx.say='DUNK! '+fx.say;fx.cheer=[o,1]}
   if(x==='A'){st.a1++;st.fl++}
   log(`${tag}: ${n} points${x==='A'?' and 1!':''}`,o,'score');
   S.fr={rr:S.rr,by:1-o,n,and:x==='A',ln:S.log.length-1};const fr=S.fr;
@@ -289,7 +295,7 @@ function foul(){const f=S.fr,ns=foulFT(f);fx={t:1-f.by,at:[19,25],end:'none',say
   S.fo[d]--;S.st[d].inf++;S.st[S.off].fl++;log(`Intentional foul: basket wiped out, ${ns} free throws instead`,d)}
 function turnover(){const o=S.off;S.st[o].tov++;
   // Stolen and scored (custom square): the defense gets 2, then the offense has the ball again.
-  if(S.d2){const d=1-o,a=S.st[d];S.d2=false;S.score[d]+=2;a.lead=Math.max(a.lead,S.score[d]-S.score[o]);log(`Steal and score for ${S.names[d]}`,d,'score');if(S.score[d]>=S.target){finish();return}S.off=d;end();S.st[d].ps--;S.st[o].ps++;return}
+  if(S.d2){const d=1-o,a=S.st[d];S.d2=false;S.score[d]+=2;a.lead=Math.max(a.lead,S.score[d]-S.score[o]);bump(d);log(`Steal and score for ${S.names[d]}`,d,'score');if(S.score[d]>=S.target){finish();return}S.off=d;end();S.st[d].ps--;S.st[o].ps++;return}
   log(`Turnover: fast break for ${S.names[1-o]}`,o,'bad');end(true)}
 // After a miss: dice-off for the rebound, unless this already was the second chance. A missed last free throw is always live.
 function missed(s,hit){if(hit){log('Shut down: the defense gets the ball',1-S.off);defBoard();return} // a lockdown miss has no rebound
@@ -307,7 +313,7 @@ function timeout(){fx={t:S.off,at:[19,25],end:'none',say:'TIMEOUT'};const o=S.of
 // fx describes what the roll just did: from [x,y] (feet, as in S.shots), team t, how it ends, and the words to show.
 let fx=null,fxId=0;
 function play(f){const id=++fxId,on=tab==='game',g=on&&document.querySelector('.stage .fx'),cw=on&&document.querySelector('.stage .cw'),mk=on&&document.querySelector('.stage .lastm'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finale=()=>{if(f.win!=null){snd('buzzer');if(cw)cw.classList.add('lit');party(f.win)}else if(f.half)setTimeout(()=>snd('buzzer'),f.quiet?0:450)};
+  const finale=()=>{if(f.cheer&&f.win==null)cheer(...f.cheer);if(f.win!=null){snd('buzzer');cheer(f.win,1.2,1);if(cw)cw.classList.add('lit');party(f.win)}else if(f.half)setTimeout(()=>snd('buzzer'),f.quiet?0:450)};
   if(!g){finale();return}
   const X=x=>f.t?94-x:x,slow=f.slow?2.2:1,shot=['in','miss','block'].includes(f.end),hoop=[X(5.3),25],box=document.querySelector(`.stage .pts[data-t="${f.t}"]`),fin=box&&box.innerHTML;
   const at=f.style==='cross'?[3,25]:f.at,a=[X(at[0]),at[1]],b=f.end==='steal'?[X(80),25]:f.end==='block'?[a[0]+(hoop[0]-a[0])*.25,a[1]+(hoop[1]-a[1])*.25]:hoop;
@@ -345,8 +351,28 @@ function play(f){const id=++fxId,on=tab==='game',g=on&&document.querySelector('.
 /* ---------- sounds: made in the browser, no files ---------- */
 let ac=null,nz=null;
 // iPhones only start sound from a tap, so every tap makes sure it's awake. 'ambient' lets the player's own music keep going.
-function wake(){if(ls.get('bd.mute'))return;try{if(!ac){if(navigator.audioSession)navigator.audioSession.type='ambient';ac=new (window.AudioContext||window.webkitAudioContext)();nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){ac=null}}
+function wake(){if(ls.get('bd.mute'))return;try{if(!ac){if(navigator.audioSession)navigator.audioSession.type='ambient';ac=new (window.AudioContext||window.webkitAudioContext)();nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state!=='running')ac.resume().catch(()=>{});
+  // Make the crowd ahead of time, one piece at a time, so the first big play isn't held up.
+  if(!crowdB){crowdB={};['h','a'].forEach((k,i)=>setTimeout(()=>{if(!crowdB[k])crowdB[k]=crowdBuf(k==='h',3.4)},400+i*300))}}catch(e){ac=null}}
 addEventListener('pointerdown',wake,true);addEventListener('click',wake,true);
+// The crowd, built once from about 45 made-up voices, clapping and a wash of noise. Home fans fill the building; the
+// away team's fans are a small, distant group: fewer voices, quieter and muffled.
+let crowdB=null,crowdN=null;
+function crowdBuf(home,sec){const sr=22050,n=Math.floor(sr*sec),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),R=Math.random,V=home?46:14;
+  for(let v=0;v<V;v++){const st=Math.floor((R()*R()*.7)*sr),len=Math.floor(sr*(1.1+R()*(sec-1.9))),hi=R()<.55,f0=(hi?260:135)*(1+R()*.6),rise=.1+R()*.35,f1=650+R()*350,f2=1050+R()*650,vib=4+R()*3,g=(.5+R()*.8)/Math.sqrt(V),r=.975;
+    let ph=R(),a1=0,a2=0,b1=0,b2=0;const c1=2*r*Math.cos(2*Math.PI*f1/sr),c2=2*r*Math.cos(2*Math.PI*f2/sr),rr=r*r;
+    for(let i=0;i<len&&st+i<n;i++){const k=i/len;ph+=f0*(1+rise*Math.sin(Math.min(1,k*1.7)*Math.PI)+.012*Math.sin(2*Math.PI*vib*i/sr))/sr;ph-=Math.floor(ph);
+      const x=(2*ph-1)*.6+(R()*2-1)*.5,y=x+c1*a1-rr*a2,z=x+c2*b1-rr*b2;a2=a1;a1=y;b2=b1;b1=z;const e=Math.min(1,k*9)*Math.pow(1-k,.9);d[st+i]+=(y*.055+z*.035)*e*g}}
+  let l1=0,l2=0;for(let i=0;i<n;i++){const t=i/n,w=R()*2-1;l1+=.32*(w-l1);l2+=.045*(l1-l2);d[i]+=(l1-l2)*(home?.2:.12)*Math.min(1,t*9)*Math.pow(1-t,1.2)}
+  const C=home?150:28;for(let c=0;c<C;c++){const at=Math.floor((.15+Math.pow(R(),1.2)*.75)*n),g=(.05+R()*.1)*(1-at/n);let h=0;for(let i=0;i<420&&at+i<n;i++){const w=R()*2-1;h+=.55*(w-h);d[at+i]+=(w-h*.6)*g*Math.exp(-i/70)}}
+  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=pk||1;return b}
+// team 1 is home. level: how big the play was. win: the long one at the final buzzer.
+function cheer(team,level=1,win){if(!ac||ls.get('bd.mute')||document.visibilityState!=='visible')return;
+  try{const home=team===1,key=home?'h':'a';crowdB=crowdB||{};if(!crowdB[key])crowdB[key]=crowdBuf(home,3.4);
+    const t=ac.currentTime+.05;if(crowdN){crowdN.gain.cancelScheduledValues(t);crowdN.gain.setTargetAtTime(0,t,.12)}
+    const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=home?7500:2300;g.gain.value=(home?.5:.17)*level;f.connect(g);g.connect(ac.destination);crowdN=g;
+    // A win gets three waves of the same crowd, overlapping.
+    for(const at of win?[0,1.1,2.3]:[0]){const b=ac.createBufferSource();b.buffer=crowdB[key];b.playbackRate.value=.94+Math.random()*.12;b.connect(f);b.start(t+at)}}catch(e){}}
 function snd(n,vol=1,delay=0){if(!ac||ls.get('bd.mute')||document.visibilityState!=='visible')return;
   try{const t=ac.currentTime+.01+delay;
     const env=(v,a,d,s=t)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*vol),s+a);g.gain.exponentialRampToValueAtTime(.0001,s+a+d);g.connect(ac.destination);return g};
@@ -510,8 +536,8 @@ function panel(){const o=S.off,d=1-o,ph=S.phase,lg=S.log[S.log.length-1],last=lg
     <button data-a="goSteal"><b>Go for the steal</b>Roll one die. 5–6: you take the ball on a fast break. 3–4: play on. 1–2: you’re beaten and they get a fast break.</button></div>
     <p class="mut" style="margin:10px 0">You can also save a challenge to box out after a miss and take the rebound.</p>${back}</div>`}
   if(ph==='off')return `<div class="prompt"><p class="big">${nm(o)} on offense</p><div class="calls">
-    <button data-a="move" data-v="cross" ${S.mv.cross[o]?'':'disabled'}><b>Crossover · ${S.mv.cross[o]} left</b>Drive for a layup. Roll the white die: 2–3 is good for 2, 4–6 is a 2+1, 1 is a miss.</button>
-    <button data-a="move" data-v="step" ${S.mv.step[o]?'':'disabled'}><b>Step back · ${S.mv.step[o]} left</b>Pull up for a three. Roll one black die: 3–6 is good for 3, 1–2 is a miss.</button></div><p class="mut" style="margin:10px 0">${S.chip?'Either one gets you out of the lockdown.':'The defense can’t challenge either one.'}</p>${back}</div>`;
+    <button data-a="move" data-v="cross" ${S.mv.cross[o]?'':'disabled'}><b>Crossover${S.mv.cross[o]?'':' · used'}</b>Drive for a layup. Roll the white die: 2–3 is good for 2, 4–6 is a 2+1, 1 is a miss.</button>
+    <button data-a="move" data-v="step" ${S.mv.step[o]?'':'disabled'}><b>Step back${S.mv.step[o]?'':' · used'}</b>Pull up for a three. Roll one black die: 3–6 is good for 3, 1–2 is a miss.</button></div><p class="mut" style="margin:10px 0">${setEnd(S.score[o],S.target)<S.target?`Use them before you reach ${setEnd(S.score[o],S.target)}. Then you get a new set.`:'This is your last set for the game.'} ${S.chip?'Either one gets you out of the lockdown.':'The defense can’t challenge either one.'}</p>${back}</div>`;
   if(ph==='steal')return `<div class="prompt"><p class="big">${nm(d)} go for the steal</p><p>Roll one die and tap it.</p><div class="ftr stl">${[1,2,3,4,5,6].map(n=>`<button class="cl${n<3?' m':n>4?' to':''}" data-a="steal" data-v="${n}"><small>${n}</small>${n<3?'BEATEN':n>4?'STEAL':'PLAY ON'}</button>`).join('')}</div><div class="row">${back}</div></div>`;
   if(ph==='lock'){const q=lkp,b=(n,l)=>inPlay(n,q.k)?`<button class="pri" data-a="lockIn" data-v="${n}">${l}<small>scores ${scorePct(q.w,n,q.k)}%</small></button>`:'';
     return `<div class="sit"><div><b>${nm(d)} lockdown</b><p class="last">${q?`Row ${q.w}, black ${q.k} covered. How many dice?`:`Tap the number to cover, in the row you want.${S.lk[d].length?' Dimmed rows were used this half.':''}`}</p></div>${back}</div><div class="row duo lkb">${q?b(1,'1 black die')+b(2,'2 black dice'):'<span></span>'}</div>${chart()}`}
@@ -550,9 +576,9 @@ function rulesV(){const sec=(t,a,o)=>`<details${o?' open':''}><summary>${t}</sum
   ${sec('Rebounds',['After a miss, each team rolls one die. High roll gets the ball.',h('Ties go to the defense.'),h('An offensive rebound is one second chance on the main grid. Miss that shot too and the other team gets the ball. (Missed free throws can always be rebounded.)')])}
   ${sec('Free throws',['Roll 1 or 2 black dice for each free throw and match the total to the row. Odds of GOOD: 67% with one die, 72% with two.','Miss the last one and it’s always a rebound, even on a second chance. The only exception is a technical free throw, where the shooter’s team gets the ball either way.',h('No GOOD chip.')])}
   ${sec('Timeouts',['Erase a TO or a miss and roll again. That roll can’t be challenged.','You can’t erase a miss on a lockdown, or a free throw.',h('Each team gets 1 per half for every 25 points of the winning score: 1 in a game to 25, 2 to 50, 3 to 75, 4 to 100. They refill at halftime.')])}
-  ${sec('Offense: moves',[h('Each team gets 1 crossover and 1 step back for every 25 points of the winning score: 1 of each to 25, 2 of each to 50, 4 of each to 100. They last the whole game and don’t refill at halftime.'),h('Call one before you roll and you take that shot instead of using the grid.'),h('<b>Crossover:</b> a layup with contact. White die: 2–3 is good for 2 points, 4–6 is a 2+1, and 1 is a miss.'),h('<b>Step back:</b> an open three. Black die: 3–6 is good for 3 points, 1–2 is a miss.'),h('Both are better than a normal roll, and better than the same shots on a fast break.'),h('The defense can’t challenge either one. If you’ve been locked down, a move gets you out of it and the challenge is still spent.'),h('A miss is rebounded as usual. If you use a timeout to erase it, you roll the same move again for free.')])}
-  ${sec('Defense: challenges',[h('Each team gets 2 to 6 challenges per half, depending on the winning score. Spend each one on a lockdown, a steal or a box out. Only one call per roll.'),h('<b>Lockdown</b> (before the roll): pick the white-die row, choose 1 or 2 black dice, and cover one number in that row. The offense rolls only the black dice. The covered number is a miss. Any miss on that roll goes straight to the defense, with no rebound and no timeout. You can lock each row once per half.'),h('<b>Steal</b> (before the roll): roll one die. 5–6 takes the ball and you’re on a fast break. 3–4, play goes on. 1–2, you’re beaten and the offense gets a fast break. A timeout can’t undo a steal.'),h('<b>Box out</b> (after a miss): take the rebound with no dice-off. It works on missed free throws too.'),h('You can’t call a lockdown or a steal on a fast break, on free throws, or right after a timeout.')])}
-  ${sec('Winning',['Pick any winning score from 5 to 999. The first team to reach it wins on the spot.','Halftime comes when a team reaches half that score. Timeouts and challenges refill.'])}
+  ${sec('Offense: moves',[h('You get 1 crossover and 1 step back for each 25 points you score. In a game to 50, that’s one set for your first 25 points and another for the last 25.'),h('Use them or lose them: when your own score reaches the next 25, anything unused is gone and you get a new set. It goes by your score, not your opponent’s.'),h('Call one before you roll and you take that shot instead of using the grid.'),h('<b>Crossover:</b> a layup with contact. White die: 2–3 is good for 2 points, 4–6 is a 2+1, and 1 is a miss.'),h('<b>Step back:</b> an open three. Black die: 3–6 is good for 3 points, 1–2 is a miss.'),h('Both are better than a normal roll, and better than the same shots on a fast break.'),h('The defense can’t challenge either one. If you’ve been locked down, a move gets you out of it and the challenge is still spent.'),h('A miss is rebounded as usual. If you use a timeout to erase it, you roll the same move again for free.')])}
+  ${sec('Defense: challenges',[h('Each team gets 1 challenge for every 25 points of the winning score: 1 in a game to 25, 2 to 50, 4 to 100. They last the whole game and don’t refill, so pick your spots. Spend each one on a lockdown, a steal or a box out. Only one call per roll.'),h('<b>Lockdown</b> (before the roll): pick the white-die row, choose 1 or 2 black dice, and cover one number in that row. The offense rolls only the black dice. The covered number is a miss. Any miss on that roll goes straight to the defense, with no rebound and no timeout. You can lock each row once per half.'),h('<b>Steal</b> (before the roll): roll one die. 5–6 takes the ball and you’re on a fast break. 3–4, play goes on. 1–2, you’re beaten and the offense gets a fast break. A timeout can’t undo a steal.'),h('<b>Box out</b> (after a miss): take the rebound with no dice-off. It works on missed free throws too.'),h('You can’t call a lockdown or a steal on a fast break, on free throws, or right after a timeout.')])}
+  ${sec('Winning',['Pick any winning score from 5 to 999. The first team to reach it wins on the spot.','Halftime comes when a team reaches half that score. Timeouts refill.'])}
   <p class="mut">Based on the official rules of Basketball Dice by The Board Haus. This is a fan-made app and isn’t affiliated with them.</p></section>`}
 /* ---------- hours logged ---------- */
 // Counts only while the app is open on a screen that's on. If the device sleeps, timers stop, and any gap longer than a few
@@ -635,10 +661,12 @@ document.addEventListener('input',e=>{if(/^(n[01]|target)$/.test(e.target.id))dr
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='yr'){yr=t.value;render()}else if(t.id==='imp'&&t.files[0])restore(t.files[0]);else if(/^pk[01]$/.test(t.id)&&t.value){draft['n'+t.id[2]]=t.value;render()}else if(/^t[01]$/.test(t.id)){draft[t.id]=t.value;render()}else if(t.id==='first')draft.first=t.value});
 document.addEventListener('load',e=>{const k=e.target.dataset&&e.target.dataset.lg;if(k){LOK.add(k);e.target.parentNode.classList.add('ok')}},true);
 document.addEventListener('error',e=>{const k=e.target.dataset&&e.target.dataset.lg;if(k){LBAD.add(k);e.target.remove()}},true);
-function boot(d){if(d&&d.S!==undefined){S=d.S;tab=d.tab||'game';draft=d.draft||{}}else S=ls.get('bd.game');if(S&&!S.target)upgrade();if(S){S.fo=S.fo||[fouls(S.target),fouls(S.target)];S.cu=S.cu||['','',''];if(S.rr){S.rr.fo=S.rr.fo||S.fo.slice();S.rr.cu=S.rr.cu||S.cu.slice()}}if(S){S.lk=S.lk||[[],[]];if(S.rr)S.rr.lk=S.rr.lk||copy(S.lk);S.hot=S.hot||[0,0];S.mv=S.mv||moves(S.target);if(S.rr)S.rr.mv=S.rr.mv||copy(S.mv);if(S.fr&&S.fr.rr)S.fr.rr.mv=S.fr.rr.mv||copy(S.mv);if(S.chip&&!S.chip.w){S.chip=null;S.ch[1-S.off]++}if(['chal','lock','steal','off'].includes(S.phase))S.phase='shot'}render()}
+function boot(d){if(d&&d.S!==undefined){S=d.S;tab=d.tab||'game';draft=d.draft||{}}else S=ls.get('bd.game');if(S&&!S.target)upgrade();if(S){S.fo=S.fo||[fouls(S.target),fouls(S.target)];S.cu=S.cu||['','',''];if(S.rr){S.rr.fo=S.rr.fo||S.fo.slice();S.rr.cu=S.rr.cu||S.cu.slice()}}if(S){S.lk=S.lk||[[],[]];if(S.rr)S.rr.lk=S.rr.lk||copy(S.lk);S.hot=S.hot||[0,0];S.mv=S.mv||moves();if(!S.ms)for(const g of [S,S.rr,S.fr&&S.fr.rr])if(g){ // a game started before moves came in sets
+    g.mv=copy(g.mv||S.mv);g.ms=g.score.map(x=>setOf(x,S.target));g.mv.cross=g.mv.cross.map(n=>Math.min(1,n));g.mv.step=g.mv.step.map(n=>Math.min(1,n));g.ch=g.ch.map(n=>Math.min(chs(S.target),n))}
+  if(S.chip&&!S.chip.w){S.chip=null;S.ch[1-S.off]++}if(['chal','lock','steal','off'].includes(S.phase))S.phase='shot'}render()}
 // A game left unfinished in the first version (quarters): keep its score and play on to a target.
 function upgrade(){if(S.phase==='over'){S=null;ls.set('bd.game',null);return}
-  const hi=Math.max(...S.score);S.target={t50:50,t100:100}[S.len]||Math.max(S.len==='q8'?55:35,hi+6);S.half=hi>=S.target/2;for(const k of ['len','line','qtr','i','cold','miss'])delete S[k];refill();
+  const hi=Math.max(...S.score);S.target={t50:50,t100:100}[S.len]||Math.max(S.len==='q8'?55:35,hi+6);S.half=hi>=S.target/2;for(const k of ['len','line','qtr','i','cold','miss'])delete S[k];refill();S.ch=[chs(S.target),chs(S.target)];
   start(S.phase==='ot'?S.tip:S.off);save();toast(`Your game is now first to ${S.target}`)}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.claude?.hot?.snapshot?.(()=>({S,tab,draft}));
