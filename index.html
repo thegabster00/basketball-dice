@@ -200,7 +200,7 @@ const lenHint=v=>{if(!okT(v))return 'Type a score from 5 to 999';const n=tos(+v)
 // NBA teams (visual only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['atl','ATL','Atlanta Hawks','#E03A3E','#C1D32F'],['bos','BOS','Boston Celtics','#007A33','#BA9653'],['bkn','BKN','Brooklyn Nets','#111111','#FFFFFF'],['cha','CHA','Charlotte Hornets','#1D1160','#00788C'],['chi','CHI','Chicago Bulls','#CE1141','#111111'],['cle','CLE','Cleveland Cavaliers','#860038','#FDBB30'],['dal','DAL','Dallas Mavericks','#00538C','#B8C4CA'],['den','DEN','Denver Nuggets','#0E2240','#FEC524'],['det','DET','Detroit Pistons','#C8102E','#1D42BA'],['gs','GSW','Golden State Warriors','#1D428A','#FFC72C'],['hou','HOU','Houston Rockets','#CE1141','#C4CED4'],['ind','IND','Indiana Pacers','#002D62','#FDBB30'],['lac','LAC','LA Clippers','#C8102E','#1D428A'],['lal','LAL','Los Angeles Lakers','#552583','#FDB927'],['mem','MEM','Memphis Grizzlies','#5D76A9','#12173F'],['mia','MIA','Miami Heat','#98002E','#F9A01B'],['mil','MIL','Milwaukee Bucks','#00471B','#EEE1C6'],['min','MIN','Minnesota Timberwolves','#0C2340','#78BE20'],['no','NOP','New Orleans Pelicans','#0C2340','#C8102E'],['ny','NYK','New York Knicks','#006BB6','#F58426'],['okc','OKC','Oklahoma City Thunder','#007AC1','#EF3B24'],['orl','ORL','Orlando Magic','#0077C0','#C4CED4'],['phi','PHI','Philadelphia 76ers','#006BB6','#ED174C'],['phx','PHX','Phoenix Suns','#1D1160','#E56020'],['por','POR','Portland Trail Blazers','#E03A3E','#111111'],['sac','SAC','Sacramento Kings','#5A2D81','#63727A'],['sa','SAS','San Antonio Spurs','#111111','#C4CED4'],['tor','TOR','Toronto Raptors','#CE1141','#111111'],['utah','UTA','Utah Jazz','#002B5C','#F9A01B'],['wsh','WAS','Washington Wizards','#002B5C','#E31837']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='18 (Dec 24)';
+const APPV='19 (Dec 24)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -297,10 +297,9 @@ function turnover(){const o=S.off;S.st[o].tov++;
   // Stolen and scored (custom square): the defense gets 2, then the offense has the ball again.
   if(S.d2){const d=1-o,a=S.st[d];S.d2=false;S.score[d]+=2;a.lead=Math.max(a.lead,S.score[d]-S.score[o]);bump(d);log(`Steal and score for ${S.names[d]}`,d,'score');if(S.score[d]>=S.target){finish();return}S.off=d;end();S.st[d].ps--;S.st[o].ps++;return}
   log(`Turnover: fast break for ${S.names[1-o]}`,o,'bad');end(true)}
-// After a miss: dice-off for the rebound, unless this already was the second chance. A missed last free throw is always live.
+// After any miss: a dice-off for the rebound, however many times the offense has already rebounded.
 function missed(s,hit){if(hit){log('Shut down: the defense gets the ball',1-S.off);defBoard();return} // a lockdown miss has no rebound
-  S.bd={hit:!!hit,erase:s!=='FT'&&!hit&&S.to[S.off]>0,last:S.second&&s!=='FT'};
-  if(S.bd.last&&!S.bd.erase){defBoard();return}S.phase='board'}
+  S.bd={hit:!!hit,erase:s!=='FT'&&!hit&&S.to[S.off]>0};S.phase='board'}
 function defBoard(){S.st[1-S.off].dr++;end()}
 function free(c){const o=S.off,f=S.ft,g=FT[c-1];S.rr=null;S.fr=null;S.dice[o].b[c-1]++;f.i++;S.st[o].fta++;fx={t:o,at:[19,25],end:g?'in':'miss',say:g?'+1':'MISS',old:g?S.score[o]:null,fire:S.hot[o]>=3};
   log(`Free throw ${f.i} of ${f.n} (rolled ${c}): ${g?'good':'miss'}`,o,g?'score':'');
@@ -355,24 +354,23 @@ function wake(){if(ls.get('bd.mute'))return;try{if(!ac){if(navigator.audioSessio
   // Make the crowd ahead of time, one piece at a time, so the first big play isn't held up.
   if(!crowdB){crowdB={};['h','a'].forEach((k,i)=>setTimeout(()=>{if(!crowdB[k])crowdB[k]=crowdBuf(k==='h',3.4)},400+i*300))}}catch(e){ac=null}}
 addEventListener('pointerdown',wake,true);addEventListener('click',wake,true);
-// The crowd, built once from about 45 made-up voices, clapping and a wash of noise. Home fans fill the building; the
-// away team's fans are a small, distant group: fewer voices, quieter and muffled.
+// The crowd: a building full of clapping over a warm roar that swells and settles. No sung or spoken voices, because made-up ones
+// sound eerie. The away team's fans are a small, distant group: fewer hands, quieter and muffled.
 let crowdB=null,crowdN=null;
-function crowdBuf(home,sec){const sr=22050,n=Math.floor(sr*sec),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),R=Math.random,V=home?46:14;
-  for(let v=0;v<V;v++){const st=Math.floor((R()*R()*.7)*sr),len=Math.floor(sr*(1.1+R()*(sec-1.9))),hi=R()<.55,f0=(hi?260:135)*(1+R()*.6),rise=.1+R()*.35,f1=650+R()*350,f2=1050+R()*650,vib=4+R()*3,g=(.5+R()*.8)/Math.sqrt(V),r=.975;
-    let ph=R(),a1=0,a2=0,b1=0,b2=0;const c1=2*r*Math.cos(2*Math.PI*f1/sr),c2=2*r*Math.cos(2*Math.PI*f2/sr),rr=r*r;
-    for(let i=0;i<len&&st+i<n;i++){const k=i/len;ph+=f0*(1+rise*Math.sin(Math.min(1,k*1.7)*Math.PI)+.012*Math.sin(2*Math.PI*vib*i/sr))/sr;ph-=Math.floor(ph);
-      const x=(2*ph-1)*.6+(R()*2-1)*.5,y=x+c1*a1-rr*a2,z=x+c2*b1-rr*b2;a2=a1;a1=y;b2=b1;b1=z;const e=Math.min(1,k*9)*Math.pow(1-k,.9);d[st+i]+=(y*.055+z*.035)*e*g}}
-  let l1=0,l2=0;for(let i=0;i<n;i++){const t=i/n,w=R()*2-1;l1+=.32*(w-l1);l2+=.045*(l1-l2);d[i]+=(l1-l2)*(home?.2:.12)*Math.min(1,t*9)*Math.pow(1-t,1.2)}
-  const C=home?150:28;for(let c=0;c<C;c++){const at=Math.floor((.15+Math.pow(R(),1.2)*.75)*n),g=(.05+R()*.1)*(1-at/n);let h=0;for(let i=0;i<420&&at+i<n;i++){const w=R()*2-1;h+=.55*(w-h);d[at+i]+=(w-h*.6)*g*Math.exp(-i/70)}}
+function crowdBuf(home,sec){const sr=22050,n=Math.floor(sr*sec),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),R=Math.random;
+  const swell=t=>Math.min(1,t/.28)*(t<1.3?1:Math.pow(Math.max(0,1-(t-1.3)/(sec-1.3)),1.4)); // quick rise, hold, gentle fade
+  // Roar: noise through three wide, fixed bands (narrow ones howl like wind), so its colour never slides, with a light uneven ripple like many people at once.
+  for(const [f,q,g] of [[700,.9,.3],[1300,.88,.34],[2600,.82,.3]]){const c=2*q*Math.cos(2*Math.PI*f/sr),r=q*q;let a=0,b1=0,rip=1,to=1;for(let i=0;i<n;i++){if(i%1100===0)to=.75+R()*.5;rip+=(to-rip)*.0012;const y=(R()*2-1)*(1-q)*2.2+c*a-r*b1;b1=a;a=y;d[i]+=y*g*rip*swell(i/sr)}}
+  // Clapping: each fan keeps their own steady beat, a little loose, all at slightly different speeds.
+  for(let f=0,F=home?60:12;f<F;f++){const gap=.17+R()*.11,vol=(.25+R()*.75)*(home?.55:.9),tone=.3+R()*.45;for(let t=.05+R()*.45;t<sec-.1;t+=gap*(.9+R()*.2)){const at=Math.floor(t*sr),g=vol*swell(t);let lo=0,hp=0;for(let i=0;i<360&&at+i<n;i++){const w=R()*2-1;lo+=tone*(w-lo);hp+=.09*(lo-hp);d[at+i]+=(lo-hp)*g*Math.exp(-i/62)}}}
   let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=pk||1;return b}
 // team 1 is home. level: how big the play was. win: the long one at the final buzzer.
 function cheer(team,level=1,win){if(!ac||ls.get('bd.mute')||document.visibilityState!=='visible')return;
   try{const home=team===1,key=home?'h':'a';crowdB=crowdB||{};if(!crowdB[key])crowdB[key]=crowdBuf(home,3.4);
     const t=ac.currentTime+.05;if(crowdN){crowdN.gain.cancelScheduledValues(t);crowdN.gain.setTargetAtTime(0,t,.12)}
-    const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=home?7500:2300;g.gain.value=(home?.5:.17)*level;f.connect(g);g.connect(ac.destination);crowdN=g;
+    const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=home?6500:2600;g.gain.value=(home?.24:.1)*level;f.connect(g);g.connect(ac.destination);crowdN=g;
     // A win gets three waves of the same crowd, overlapping.
-    for(const at of win?[0,1.1,2.3]:[0]){const b=ac.createBufferSource();b.buffer=crowdB[key];b.playbackRate.value=.94+Math.random()*.12;b.connect(f);b.start(t+at)}}catch(e){}}
+    for(const at of win?[0,1.1,2.3]:[0]){const b=ac.createBufferSource();b.buffer=crowdB[key];b.playbackRate.value=.97+Math.random()*.06;b.connect(f);b.start(t+at)}}catch(e){}}
 function snd(n,vol=1,delay=0){if(!ac||ls.get('bd.mute')||document.visibilityState!=='visible')return;
   try{const t=ac.currentTime+.01+delay;
     const env=(v,a,d,s=t)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*vol),s+a);g.gain.exponentialRampToValueAtTime(.0001,s+a+d);g.connect(ac.destination);return g};
@@ -438,7 +436,6 @@ const A={
   oreb(){act(()=>{const o=S.off;S.st[o].or++;log('Offensive rebound: second chance',o);S.second=true;S.phase='shot';S.rr=null;S.chip=null})},
   dreb(){act(()=>{log('Defensive rebound',1-S.off);defBoard()})},
   noTO(){act(turnover)},
-  dead(){act(defBoard)},
   timeout(){act(timeout)},
   undo(){if(!undo.length)return;const c=S.court;S=JSON.parse(undo.pop());S.court=c;if(['chal','lock','steal','off'].includes(S.phase))S.phase='shot';syncHist();save();render()},
   tab(b){tab=b.dataset.v;render();scrollTo(0,0)},
@@ -551,7 +548,6 @@ function panel(){const o=S.off,d=1-o,ph=S.phase,lg=S.log[S.log.length-1],last=lg
   if(ph==='ft'){const f=S.ft;return `${foulBtn()}<div class="prompt"><p class="big">${nm(o)} ${f.tech?'technical free throw':`free throw ${f.i+1} of ${f.n}`}</p><p>${f.tech?'Make or miss, they have the ball next. ':''}Roll 1 or 2 black dice and tap the total.${f.i?` Made ${f.made} so far.`:''}</p><div class="ftr">${FT.map((g,i)=>`<button class="cl${g?' g':' m'}" data-a="ft" data-k="${i+1}"><small>${i+1}</small>${g?'GOOD':'MISS'}</button>`).join('')}</div></div>`}
   if(ph==='to')return `<div class="prompt"><p class="big">${nm(o)} ${S.d2?'had it stolen':'rolled a TO'}</p><p>${S.d2?`Spend a timeout to erase it and roll again, or ${nm(d)} score 2 and ${nm(o)} get the ball back.`:`Spend a timeout to erase it and roll again, or turn it over and give ${nm(d)} a fast break (a layup or a three).`}</p><div class="row"><button class="pri" data-a="timeout">Use timeout (${S.to[o]} left)</button><button class="bad" data-a="noTO">${S.d2?`${nm(d)} score 2`:'Turnover'}</button></div></div>`;
   if(ph==='board'){const b=S.bd,t=b.erase?`<button class="ghost" data-a="timeout">${nm(o)} timeout: erase the miss (${S.to[o]} left)</button>`:'';
-    if(b.last)return `<div class="prompt"><p class="big">Missed the second chance</p><p>${nm(d)} get the ball, unless ${nm(o)} spend a timeout.</p><div class="row"><button class="pri" data-a="dead">${nm(d)} ball</button>${t}</div></div>`;
     return `<div class="prompt"><p class="big">${'Miss'}: battle for the rebound</p><p>Each team rolls one die, high roll wins. <b>Ties go to ${nm(d)}</b>.</p><div class="row"><button class="pri" data-a="oreb">${nm(o)} rebound</button><button class="pri" data-a="dreb">${nm(d)} rebound</button></div>${S.ch[d]>0?`<div class="row"><button class="org" data-a="box">${nm(d)}: box out, take the rebound (${S.ch[d]} left)</button></div>`:''}${t?`<div class="row">${t}</div>`:''}</div>`}
   if(ph==='over'){const w=S.score[0]>S.score[1]?0:1;return `<div class="prompt"><p class="big">Final: ${nm(w)} win ${S.score[w]}–${S.score[1-w]}</p><div class="row"><button class="pri" data-a="tab" data-v="stats">See the box score</button><button data-a="tab" data-v="rec">Records</button><button data-a="newGame">New game</button></div></div>`}
   return ''}
@@ -573,8 +569,8 @@ function rulesV(){const sec=(t,a,o)=>`<details${o?' open':''}><summary>${t}</sum
   ${sec('Turnovers and fast breaks',['Roll a TO: spend a timeout to erase it, or turn it over. With no timeouts left it’s an automatic turnover.',h('A turnover gives the other team a <b>fast break</b>. They roll one die for a layup or a three instead of using the grid.'),h('<b>Layup:</b> white die, 2–6 is good for 2 points, 1 is a miss.'),h('<b>Three:</b> black die, 4–6 is good for 3 points, 1–3 is a miss.'),h('Fast breaks can’t be challenged.')])}
   ${sec('Special squares',[h('<b>TECH</b> (white 6, black 12): a technical foul on you. The other team shoots 1 free throw, then gets the ball whether it goes in or not. A timeout can’t erase it.'),h('<b>Three custom squares</b> (outlined): '+CUSTOM.map((_,i)=>cuNm(i)).join('; ')+'. They start blank every game. Fill them in at setup, or the app asks the first time one is rolled.'),h('<b>STL</b> is one of the custom choices: the defense steals it and scores 2, then the offense gets the ball back. A timeout erases it.')])}
   ${sec('Intentional fouls',[h('Each team gets 2 for every 25 points of the winning score: 2 in a game to 25, 4 to 50, 6 to 75, 8 to 100. They last the whole game and don’t refill at halftime.'),h('Right after the other team makes a basket, foul to wipe it out. They shoot free throws instead: 3 if it was a three, 2 if it was a two. An And 1 is wiped out too.'),h('Call it before the next roll. It works on fast breaks, and even on the winning shot.'),h('You can’t foul on a TECH, or when the square is already free throws.')])}
-  ${sec('Rebounds',['After a miss, each team rolls one die. High roll gets the ball.',h('Ties go to the defense.'),h('An offensive rebound is one second chance on the main grid. Miss that shot too and the other team gets the ball. (Missed free throws can always be rebounded.)')])}
-  ${sec('Free throws',['Roll 1 or 2 black dice for each free throw and match the total to the row. Odds of GOOD: 67% with one die, 72% with two.','Miss the last one and it’s always a rebound, even on a second chance. The only exception is a technical free throw, where the shooter’s team gets the ball either way.',h('No GOOD chip.')])}
+  ${sec('Rebounds',['After a miss, each team rolls one die. High roll gets the ball.',h('Ties go to the defense.'),h('An offensive rebound is a second chance, and it plays like any other possession: roll on the main grid, and a miss is rebounded again.')])}
+  ${sec('Free throws',['Roll 1 or 2 black dice for each free throw and match the total to the row. Odds of GOOD: 67% with one die, 72% with two.','Miss the last one and it’s a rebound. The only exception is a technical free throw, where the shooter’s team gets the ball either way.',h('No GOOD chip.')])}
   ${sec('Timeouts',['Erase a TO or a miss and roll again. That roll can’t be challenged.','You can’t erase a miss on a lockdown, or a free throw.',h('Each team gets 1 per half for every 25 points of the winning score: 1 in a game to 25, 2 to 50, 3 to 75, 4 to 100. They refill at halftime.')])}
   ${sec('Offense: moves',[h('You get 1 crossover and 1 step back for each 25 points you score. In a game to 50, that’s one set for your first 25 points and another for the last 25.'),h('Use them or lose them: when your own score reaches the next 25, anything unused is gone and you get a new set. It goes by your score, not your opponent’s.'),h('Call one before you roll and you take that shot instead of using the grid.'),h('<b>Crossover:</b> a layup with contact. White die: 2–3 is good for 2 points, 4–6 is a 2+1, and 1 is a miss.'),h('<b>Step back:</b> an open three. Black die: 3–6 is good for 3 points, 1–2 is a miss.'),h('Both are better than a normal roll, and better than the same shots on a fast break.'),h('The defense can’t challenge either one. If you’ve been locked down, a move gets you out of it and the challenge is still spent.'),h('A miss is rebounded as usual. If you use a timeout to erase it, you roll the same move again for free.')])}
   ${sec('Defense: challenges',[h('Each team gets 1 challenge for every 25 points of the winning score: 1 in a game to 25, 2 to 50, 4 to 100. They last the whole game and don’t refill, so pick your spots. Spend each one on a lockdown, a steal or a box out. Only one call per roll.'),h('<b>Lockdown</b> (before the roll): pick the white-die row, choose 1 or 2 black dice, and cover one number in that row. The offense rolls only the black dice. The covered number is a miss. Any miss on that roll goes straight to the defense, with no rebound and no timeout. You can lock each row once per half.'),h('<b>Steal</b> (before the roll): roll one die. 5–6 takes the ball and you’re on a fast break. 3–4, play goes on. 1–2, you’re beaten and the offense gets a fast break. A timeout can’t undo a steal.'),h('<b>Box out</b> (after a miss): take the rebound with no dice-off. It works on missed free throws too.'),h('You can’t call a lockdown or a steal on a fast break, on free throws, or right after a timeout.')])}
