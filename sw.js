@@ -1,7 +1,7 @@
 // Offline support. Pages come from the network first so updates arrive; the stored copy is used only offline.
 // Football Dice is on the same address (thegabster00.github.io), so only ever delete this app's own caches (bd-...).
-const V = 'bd-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cash.mp3'];
+const V = 'bd-v3';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './cash.mp3', './swish.mp3', './rim.mp3'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
