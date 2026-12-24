@@ -204,7 +204,7 @@ const lenHint=v=>{if(!okT(v))return 'Type a score from 5 to 999';const n=tos(+v)
 // NBA teams (visual only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['atl','ATL','Atlanta Hawks','#E03A3E','#C1D32F'],['bos','BOS','Boston Celtics','#007A33','#BA9653'],['bkn','BKN','Brooklyn Nets','#111111','#FFFFFF'],['cha','CHA','Charlotte Hornets','#1D1160','#00788C'],['chi','CHI','Chicago Bulls','#CE1141','#111111'],['cle','CLE','Cleveland Cavaliers','#860038','#FDBB30'],['dal','DAL','Dallas Mavericks','#00538C','#B8C4CA'],['den','DEN','Denver Nuggets','#0E2240','#FEC524'],['det','DET','Detroit Pistons','#C8102E','#1D42BA'],['gs','GSW','Golden State Warriors','#1D428A','#FFC72C'],['hou','HOU','Houston Rockets','#CE1141','#C4CED4'],['ind','IND','Indiana Pacers','#002D62','#FDBB30'],['lac','LAC','LA Clippers','#C8102E','#1D428A'],['lal','LAL','Los Angeles Lakers','#552583','#FDB927'],['mem','MEM','Memphis Grizzlies','#5D76A9','#12173F'],['mia','MIA','Miami Heat','#98002E','#F9A01B'],['mil','MIL','Milwaukee Bucks','#00471B','#EEE1C6'],['min','MIN','Minnesota Timberwolves','#0C2340','#78BE20'],['no','NOP','New Orleans Pelicans','#0C2340','#C8102E'],['ny','NYK','New York Knicks','#006BB6','#F58426'],['okc','OKC','Oklahoma City Thunder','#007AC1','#EF3B24'],['orl','ORL','Orlando Magic','#0077C0','#C4CED4'],['phi','PHI','Philadelphia 76ers','#006BB6','#ED174C'],['phx','PHX','Phoenix Suns','#1D1160','#E56020'],['por','POR','Portland Trail Blazers','#E03A3E','#111111'],['sac','SAC','Sacramento Kings','#5A2D81','#63727A'],['sa','SAS','San Antonio Spurs','#111111','#C4CED4'],['tor','TOR','Toronto Raptors','#CE1141','#111111'],['utah','UTA','Utah Jazz','#002B5C','#F9A01B'],['wsh','WAS','Washington Wizards','#002B5C','#E31837']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='22 (Dec 24)';
+const APPV='23 (Dec 24)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -353,7 +353,7 @@ function play(f){const id=++fxId,on=tab==='game',g=on&&document.querySelector('.
         if(f.end==='in')h+=`<circle cx="${hoop[0]}" cy="25" r="${1.2+k*(f.dunk?9:5)}" fill="none" stroke="${f.fire?'#ff8a1a':'#fff'}" stroke-width="${.9*(1-k)}"/><circle cx="${hoop[0]+(f.dunk?Math.sin(k*30)*(1-k):0)}" cy="25" r="1.5" fill="none" stroke="#fff" stroke-width=".5" stroke-dasharray=".6 .5" transform="rotate(${k*160} ${hoop[0]} 25)"/>`+ball(hoop[0],25,0,1.9*(1-k*.75),e*.5,1-k);
         else if(f.end!=='steal'){const z=Math.abs(Math.sin(Math.PI*k*2))*(7*(1-k));h+=ball(b[0]+(out[0]-b[0])*k,b[1]+(out[1]-b[1])*k,z,1.9,e*.6,1-k*k)}}}
     if(e>=T1){if(!landed){landed=true;if(f.cash)money();if(mk)mk.style.opacity='';if(box&&f.old!=null)box.innerHTML=fin;
-        if(f.end==='in'){snd(f.dunk?'dunk':'swish');if(f.dunk&&!still)cw.classList.add('shake')}else if(f.end==='miss')snd('clank');else if(f.end==='block')snd('thud');finale()}
+        if(f.end==='in'){snd(f.dunk?'dunk':f.cash?'cash':'swish');if(f.dunk&&!still)cw.classList.add('shake')}else if(f.end==='miss')snd('clank');else if(f.end==='block')snd('thud');finale()}
       const k=Math.min(1,(e-T1)/T3),half=f.say.length*2.15,tx=shot?Math.max(half-2,Math.min(96-half,b[0]+(f.t?-13:13))):47,o=k<.7?1:(1-k)/.3;if(f.say)h+=`<text ${f.end==='in'?'class="up" ':''}x="${tx}" y="${(shot?17:27)-k*4}" fill-opacity="${o}" stroke-opacity="${o}">${f.say}</text>`}
     if(e<T1+T3){g.innerHTML=h;requestAnimationFrame(step)}else{g.innerHTML='';if(idle)idle.style.display=''}})(t0)}
 /* ---------- sounds: made in the browser, no files ---------- */
@@ -367,6 +367,10 @@ function snd(n,vol=1,delay=0){if(!ac||ls.get('bd.mute')||document.visibilityStat
     const tone=(type,f0,f1,v,a,d,s=t)=>{const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+a+d);o.connect(env(v,a,d,s));o.start(s);o.stop(s+a+d+.05);return o};
     const noise=(type,f0,f1,q,v,a,d,s=t)=>{const b=ac.createBufferSource(),f=ac.createBiquadFilter();b.buffer=nz;b.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,s);f.frequency.exponentialRampToValueAtTime(f1,s+a+d);b.connect(f);f.connect(env(v,a,d,s));b.start(s,Math.random()*.5);b.stop(s+a+d+.05)};
     if(n==='swish'){noise('bandpass',5200,1700,.9,.5,.03,.3);noise('highpass',3500,2600,.5,.12,.02,.18,t+.05)}
+    else if(n==='cash'){ // cash register: "cha" is the key and drawer, "ching" is the bell, then a few coins
+      noise('bandpass',2600,1500,1.2,1,.002,.055);tone('square',190,120,.1,.002,.04);noise('bandpass',3400,2200,1.2,1.1,.002,.07,t+.075);tone('square',240,140,.1,.002,.05,t+.075);
+      for(const [f,v,d] of [[2093,.2,.75],[2637,.15,.7],[4186,.09,.5],[5587,.06,.38],[7040,.03,.25]])tone('sine',f,f*.999,v,.002,d,t+.16);
+      [[3520,.3],[4435,.37],[3951,.45],[4699,.55]].forEach(([f,a])=>{tone('sine',f,f*.998,.045,.002,.13,t+a);tone('sine',f*1.51,f*1.5,.025,.002,.09,t+a)})}
     else if(n==='clank'){[523,811,1240,1873].forEach((f,i)=>tone('triangle',f,f*.985,.17/(i+1),.003,.42-i*.07));noise('bandpass',900,500,1,.3,.002,.07);tone('triangle',610,600,.07,.003,.25,t+.17)}
     else if(n==='dunk'){tone('sine',120,42,.6,.004,.3);noise('lowpass',1400,200,.7,.5,.003,.14);[466,731,1105].forEach((f,i)=>tone('triangle',f,f*.97,.13/(i+1),.004,.55,t+.03));noise('bandpass',4200,1800,.9,.25,.02,.22,t+.06)}
     else if(n==='bounce'){tone('sine',165,72,.5,.003,.11);noise('lowpass',700,250,.7,.15,.002,.04)}
