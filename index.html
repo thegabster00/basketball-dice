@@ -200,7 +200,7 @@ const lenHint=v=>{if(!okT(v))return 'Type a score from 5 to 999';const n=tos(+v)
 // NBA teams (visual only): ESPN logo code, short name, team, primary and secondary colour.
 const TEAMS=[['atl','ATL','Atlanta Hawks','#E03A3E','#C1D32F'],['bos','BOS','Boston Celtics','#007A33','#BA9653'],['bkn','BKN','Brooklyn Nets','#111111','#FFFFFF'],['cha','CHA','Charlotte Hornets','#1D1160','#00788C'],['chi','CHI','Chicago Bulls','#CE1141','#111111'],['cle','CLE','Cleveland Cavaliers','#860038','#FDBB30'],['dal','DAL','Dallas Mavericks','#00538C','#B8C4CA'],['den','DEN','Denver Nuggets','#0E2240','#FEC524'],['det','DET','Detroit Pistons','#C8102E','#1D42BA'],['gs','GSW','Golden State Warriors','#1D428A','#FFC72C'],['hou','HOU','Houston Rockets','#CE1141','#C4CED4'],['ind','IND','Indiana Pacers','#002D62','#FDBB30'],['lac','LAC','LA Clippers','#C8102E','#1D428A'],['lal','LAL','Los Angeles Lakers','#552583','#FDB927'],['mem','MEM','Memphis Grizzlies','#5D76A9','#12173F'],['mia','MIA','Miami Heat','#98002E','#F9A01B'],['mil','MIL','Milwaukee Bucks','#00471B','#EEE1C6'],['min','MIN','Minnesota Timberwolves','#0C2340','#78BE20'],['no','NOP','New Orleans Pelicans','#0C2340','#C8102E'],['ny','NYK','New York Knicks','#006BB6','#F58426'],['okc','OKC','Oklahoma City Thunder','#007AC1','#EF3B24'],['orl','ORL','Orlando Magic','#0077C0','#C4CED4'],['phi','PHI','Philadelphia 76ers','#006BB6','#ED174C'],['phx','PHX','Phoenix Suns','#1D1160','#E56020'],['por','POR','Portland Trail Blazers','#E03A3E','#111111'],['sac','SAC','Sacramento Kings','#5A2D81','#63727A'],['sa','SAS','San Antonio Spurs','#111111','#C4CED4'],['tor','TOR','Toronto Raptors','#CE1141','#111111'],['utah','UTA','Utah Jazz','#002B5C','#F9A01B'],['wsh','WAS','Washington Wizards','#002B5C','#E31837']];
 const TM=Object.fromEntries(TEAMS.map(t=>[t[0],t])),LOK=new Set(),LBAD=new Set();
-const APPV='19 (Dec 24)';
+const APPV='20 (Dec 24)';
 
 /* ---------- state and saving ---------- */
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -254,7 +254,7 @@ const MOVE={cross:['Crossover','L'],step:['Step back','T']};
 function move(m){const o=S.off;S.mv[m][o]--;S.st[o][m==='cross'?'cx':'sx']++;S.mvc=m;S.fr=null;S.chip=null;S.noch=true;S.phase='shot';fx={t:o,at:[19,25],end:'none',say:MOVE[m][0].toUpperCase()+'!'};log(m==='cross'?'Crossover: driving for a layup':'Step back: pulling up for three',o)}
 // Steal: the defense rolls one die before the shot. 5-6 takes the ball, 1-2 gets beaten for a fast break, 3-4 play on.
 function steal(n){const o=S.off,t=1-o;S.ch[t]--;S.st[t].sta++;S.fr=null;S.noch=true;S.phase='shot';
-  if(n>=5){S.st[t].stl++;fx={t:o,at:[28.5,25],end:'steal',say:'STOLEN!',cheer:[t,.8]};log(`Goes for the steal (rolled ${n}): got it!`,t,'score');S.d2=false;turnover();return}
+  if(n>=5){S.st[t].stl++;fx={t:o,at:[28.5,25],end:'steal',say:'STOLEN!'};log(`Goes for the steal (rolled ${n}): got it!`,t,'score');S.d2=false;turnover();return}
   if(n<=2){log(`Goes for the steal (rolled ${n}): beaten, fast break for ${S.names[o]}`,t,'bad');S.fb=true;S.second=false;fx={t:o,at:[19,25],end:'none',say:'BEATEN!'};return}
   log(`Goes for the steal (rolled ${n}): no luck, play on`,t);fx={t:o,at:[19,25],end:'none',say:'NO STEAL'}}
 // Box out: after a miss, the defense takes the rebound with no dice-off.
@@ -274,14 +274,14 @@ function shoot(s,w,b){const o=S.off,st=S.st[o],lk=s==='M'?S.chip:null,cov=!!lk&&
   S.chip=null;S.mvc=null;S.noch=false;
   const wasHot=S.hot[o]>=3,old=S.score[o],[px,py]=spot(v[0]==='3'||v[0]==='4'?'T':s),plot=m=>{S.shots.push({t:o,s,m,x:px,y:py})},show=(end,say,o2)=>{fx={t:o,at:[px,py],end,say,old:o2,style:mc||(s==='L'?'layup':''),fire:wasHot}};
   if(hit){S.st[1-o].chw++}
-  if(hit||v==='M'){S.hot[o]=0;st[s+'a']++;plot(0);show(hit?'block':'miss',hit?'BLOCKED!':'MISS');if(hit)fx.cheer=[1-o,.7];log(`${tag}: ${hit?'shut down, no good':'miss'}`,o);missed(s,hit);return}
+  if(hit||v==='M'){S.hot[o]=0;st[s+'a']++;plot(0);show(hit?'block':'miss',hit?'BLOCKED!':'MISS');log(`${tag}: ${hit?'shut down, no good':'miss'}`,o);missed(s,hit);return}
   // A technical goes against the team that rolled it: the other team shoots 1 free throw and has the ball next, make or miss.
   if(v==='TECH'){show('none','TECH!');st.tc++;st.ps++;log(`${tag}: technical foul! ${S.names[1-o]} shoot 1 free throw and get the ball`,o,'bad');Object.assign(S,{off:1-o,second:false,fb:false,rr:null,ft:{n:1,i:0,made:0,tech:1},phase:'ft'});return}
   if(v==='D2'){show('steal','STOLEN!');S.d2=true;log(`${tag}: stolen! ${S.names[1-o]} score 2`,o,'bad');if(S.to[o]>0)S.phase='to';else turnover();return}
   if(v==='TO'){show('steal','TURNOVER');log(`${tag}: TO`,o,'bad');if(S.to[o]>0)S.phase='to';else turnover();return}
   const n=+v[0],x=v[1];
   if(x==='F'){show('none',`FOUL! ${n} SHOTS`);st.fl++;S.ft={n,i:0,made:0};S.phase='ft';log(`${tag}: fouled, ${n} free throws`,o);return}
-  st[s+'a']++;st[s+'m']++;plot(1);show('in',x==='A'?`+${n} AND 1!`:'+'+n,old);fx.cash=n>=3;if(mc)st.mvp+=n;if(n>=3||x==='A'||mc)fx.cheer=[o,n>=3&&x==='A'?1:.8];S.hot[o]++;if(S.hot[o]===3)fx.say+=' ON FIRE!';if(s==='L'&&Math.random()<.45){fx.dunk=1;fx.say='DUNK! '+fx.say;fx.cheer=[o,1]}
+  st[s+'a']++;st[s+'m']++;plot(1);show('in',x==='A'?`+${n} AND 1!`:'+'+n,old);fx.cash=n>=3;if(mc)st.mvp+=n;S.hot[o]++;if(S.hot[o]===3)fx.say+=' ON FIRE!';if(s==='L'&&Math.random()<.45){fx.dunk=1;fx.say='DUNK! '+fx.say}
   if(x==='A'){st.a1++;st.fl++}
   log(`${tag}: ${n} points${x==='A'?' and 1!':''}`,o,'score');
   S.fr={rr:S.rr,by:1-o,n,and:x==='A',ln:S.log.length-1};const fr=S.fr;
@@ -312,7 +312,7 @@ function timeout(){fx={t:S.off,at:[19,25],end:'none',say:'TIMEOUT'};const o=S.of
 // fx describes what the roll just did: from [x,y] (feet, as in S.shots), team t, how it ends, and the words to show.
 let fx=null,fxId=0;
 function play(f){const id=++fxId,on=tab==='game',g=on&&document.querySelector('.stage .fx'),cw=on&&document.querySelector('.stage .cw'),mk=on&&document.querySelector('.stage .lastm'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finale=()=>{if(f.cheer&&f.win==null)cheer(...f.cheer);if(f.win!=null){snd('buzzer');cheer(f.win,1.2,1);if(cw)cw.classList.add('lit');party(f.win)}else if(f.half)setTimeout(()=>snd('buzzer'),f.quiet?0:450)};
+  const finale=()=>{if(f.win!=null){snd('buzzer');if(cw)cw.classList.add('lit');party(f.win)}else if(f.half)setTimeout(()=>snd('buzzer'),f.quiet?0:450)};
   if(!g){finale();return}
   const X=x=>f.t?94-x:x,slow=f.slow?2.2:1,shot=['in','miss','block'].includes(f.end),hoop=[X(5.3),25],box=document.querySelector(`.stage .pts[data-t="${f.t}"]`),fin=box&&box.innerHTML;
   const at=f.style==='cross'?[3,25]:f.at,a=[X(at[0]),at[1]],b=f.end==='steal'?[X(80),25]:f.end==='block'?[a[0]+(hoop[0]-a[0])*.25,a[1]+(hoop[1]-a[1])*.25]:hoop;
@@ -350,27 +350,8 @@ function play(f){const id=++fxId,on=tab==='game',g=on&&document.querySelector('.
 /* ---------- sounds: made in the browser, no files ---------- */
 let ac=null,nz=null;
 // iPhones only start sound from a tap, so every tap makes sure it's awake. 'ambient' lets the player's own music keep going.
-function wake(){if(ls.get('bd.mute'))return;try{if(!ac){if(navigator.audioSession)navigator.audioSession.type='ambient';ac=new (window.AudioContext||window.webkitAudioContext)();nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state!=='running')ac.resume().catch(()=>{});
-  // Make the crowd ahead of time, one piece at a time, so the first big play isn't held up.
-  if(!crowdB){crowdB={};['h','a'].forEach((k,i)=>setTimeout(()=>{if(!crowdB[k])crowdB[k]=crowdBuf(k==='h',3.4)},400+i*300))}}catch(e){ac=null}}
+function wake(){if(ls.get('bd.mute'))return;try{if(!ac){if(navigator.audioSession)navigator.audioSession.type='ambient';ac=new (window.AudioContext||window.webkitAudioContext)();nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(ac.state!=='running')ac.resume().catch(()=>{});}catch(e){ac=null}}
 addEventListener('pointerdown',wake,true);addEventListener('click',wake,true);
-// The crowd: a building full of clapping over a warm roar that swells and settles. No sung or spoken voices, because made-up ones
-// sound eerie. The away team's fans are a small, distant group: fewer hands, quieter and muffled.
-let crowdB=null,crowdN=null;
-function crowdBuf(home,sec){const sr=22050,n=Math.floor(sr*sec),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),R=Math.random;
-  const swell=t=>Math.min(1,t/.28)*(t<1.3?1:Math.pow(Math.max(0,1-(t-1.3)/(sec-1.3)),1.4)); // quick rise, hold, gentle fade
-  // Roar: noise through three wide, fixed bands (narrow ones howl like wind), so its colour never slides, with a light uneven ripple like many people at once.
-  for(const [f,q,g] of [[700,.9,.3],[1300,.88,.34],[2600,.82,.3]]){const c=2*q*Math.cos(2*Math.PI*f/sr),r=q*q;let a=0,b1=0,rip=1,to=1;for(let i=0;i<n;i++){if(i%1100===0)to=.75+R()*.5;rip+=(to-rip)*.0012;const y=(R()*2-1)*(1-q)*2.2+c*a-r*b1;b1=a;a=y;d[i]+=y*g*rip*swell(i/sr)}}
-  // Clapping: each fan keeps their own steady beat, a little loose, all at slightly different speeds.
-  for(let f=0,F=home?60:12;f<F;f++){const gap=.17+R()*.11,vol=(.25+R()*.75)*(home?.55:.9),tone=.3+R()*.45;for(let t=.05+R()*.45;t<sec-.1;t+=gap*(.9+R()*.2)){const at=Math.floor(t*sr),g=vol*swell(t);let lo=0,hp=0;for(let i=0;i<360&&at+i<n;i++){const w=R()*2-1;lo+=tone*(w-lo);hp+=.09*(lo-hp);d[at+i]+=(lo-hp)*g*Math.exp(-i/62)}}}
-  let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=pk||1;return b}
-// team 1 is home. level: how big the play was. win: the long one at the final buzzer.
-function cheer(team,level=1,win){if(!ac||ls.get('bd.mute')||document.visibilityState!=='visible')return;
-  try{const home=team===1,key=home?'h':'a';crowdB=crowdB||{};if(!crowdB[key])crowdB[key]=crowdBuf(home,3.4);
-    const t=ac.currentTime+.05;if(crowdN){crowdN.gain.cancelScheduledValues(t);crowdN.gain.setTargetAtTime(0,t,.12)}
-    const g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=home?6500:2600;g.gain.value=(home?.24:.1)*level;f.connect(g);g.connect(ac.destination);crowdN=g;
-    // A win gets three waves of the same crowd, overlapping.
-    for(const at of win?[0,1.1,2.3]:[0]){const b=ac.createBufferSource();b.buffer=crowdB[key];b.playbackRate.value=.97+Math.random()*.06;b.connect(f);b.start(t+at)}}catch(e){}}
 function snd(n,vol=1,delay=0){if(!ac||ls.get('bd.mute')||document.visibilityState!=='visible')return;
   try{const t=ac.currentTime+.01+delay;
     const env=(v,a,d,s=t)=>{const g=ac.createGain();g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v*vol),s+a);g.gain.exponentialRampToValueAtTime(.0001,s+a+d);g.connect(ac.destination);return g};
